@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五下資優數學進階學習寶典（南一版全 10 單元）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FDFBF7',
+            ink: '#1E293B',
+            indigoMain: '#4F46E5',
+            warmAmber: '#F59E0B',
+            emeraldOk: '#10B981',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      background-image: radial-gradient(#E2E8F0 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px 4px; }
+    .frac .den { padding: 1px 4px 0 4px; }
+    .mixed { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 2px; font-weight: 600; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row font-sans antialiased">
+
+  <!-- 手機版頂部導覽列 -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <button id="mobileMenuBtn" class="p-2 rounded-xl bg-indigo-50 text-indigoMain hover:bg-indigo-100 transition" aria-label="開啟選單">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="font-bold text-slate-800 text-base truncate px-2">🧭 五下資優數學寶典</div>
+    <div id="mobileProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">0/60</div>
+  </header>
+
+  <!-- 手機版遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden md:hidden"></div>
+
+  <!-- 左側固定／抽屜式單元導覽列 -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-lg md:shadow-none">
+    <div class="p-5 border-b border-slate-100 bg-gradient-to-br from-indigo-50/70 to-amber-50/50">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-wider text-indigoMain bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1">南一版 ‧ 全 10 單元</span>
+          <h1 class="text-lg font-extrabold text-slate-800 leading-tight">五下資優數學寶典</h1>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60" aria-label="關閉選單">✕</button>
+      </div>
+      <div class="mt-3">
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+          <span>探險總進度</span>
+          <span id="sidebarProgressText" class="text-indigoMain">0 / 60 題</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sidebarProgressBar" class="h-full bg-emeraldOk transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+    <nav id="navList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+    <div class="p-3 border-t border-slate-100 text-center text-xs text-slate-400">進度自動儲存於本機瀏覽器</div>
+  </aside>
+
+  <!-- 右側主內容區 -->
+  <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full"></main>
+
+  <!-- 自訂重設進度確認彈窗 -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">⚠️</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-2">確定要重設所有學習進度嗎？</h3>
+      <p class="text-sm text-slate-600 mb-6">這將會清除目前已標記學會的挑戰題紀錄（共 60 題），且無法復原。</p>
+      <div class="flex justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量吐司提示 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // ==========================================
+    // 1. 數學排版與公因數工具
+    // ==========================================
+    function F(n, d, w) {
+      var f = '<span class="frac"><span class="num">' + n + '</span><span class="den">' + d + '</span></span>';
+      return (w !== undefined && w !== '') ? '<span class="mixed">' + w + f + '</span>' : f;
+    }
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) { var t = a % b; a = b; b = t; }
+      return a || 1;
+    }
+
+    // ==========================================
+    // 2. 內嵌 SVG 視覺圖解庫（全 10 單元 30 張向量圖）
+    // ==========================================
+    const SVGS = {
+      u1_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">斜向連鎖約分：前項分母與後項分子一路抵銷，只留頭尾</text>
+        <rect x="30" y="30" width="330" height="58" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+        <text x="195" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">1/2 × 2/3 × 3/4 × ⋯ × 8/9 × 9/10</text>
+        <line x1="68" y1="74" x2="98" y2="44" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="126" y1="74" x2="156" y2="44" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="274" y1="74" x2="304" y2="44" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3,2"/>
+        <text x="385" y="65" text-anchor="middle" font-size="18" font-weight="800" fill="#4F46E5">＝</text>
+        <rect x="410" y="30" width="120" height="58" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="470" y="65" text-anchor="middle" font-size="16" font-weight="800" fill="#047857">1 / 10</text>
+        <text x="280" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D97706">中間 2～9 全數消去，保留最前分子 1 與最後分母 10</text>
+      </svg>`,
+      u1_s2: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">將 25 拆成 (24 ＋ 1)，讓 24 直接與分母 24 約分</text>
+        <rect x="25" y="32" width="235" height="54" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="142" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">24 × (23/24) ＝ 23</text>
+        <text x="142" y="75" text-anchor="middle" font-size="11" fill="#475569">直接約分秒得整數</text>
+        <text x="280" y="65" text-anchor="middle" font-size="16" font-weight="800" fill="#F59E0B">＋</text>
+        <rect x="300" y="32" width="115" height="54" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="357" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">1 × 23/24</text>
+        <text x="435" y="65" text-anchor="middle" font-size="16" font-weight="800" fill="#10B981">＝</text>
+        <rect x="455" y="32" width="85" height="54" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="497" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">23又23/24</text>
+      </svg>`,
+      u1_s3: `<svg viewBox="0 0 560 130" class="w-full max-w-lg mx-auto">
+        <rect x="30" y="20" width="66" height="90" fill="#E2E8F0" stroke="#64748B"/>
+        <rect x="96" y="20" width="132" height="36" fill="#FEF3C7" stroke="#F59E0B"/>
+        <rect x="96" y="56" width="132" height="54" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+        <text x="63" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">用1/3</text>
+        <text x="162" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">用剩下的 2/5</text>
+        <text x="162" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">剩 6/15 ＝ 2/5</text>
+        <rect x="255" y="20" width="280" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="395" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">餘量連乘法（鎖定留下比例）</text>
+        <text x="395" y="70" text-anchor="middle" font-size="12" fill="#334155">先剩 2/3，再留「剩下的」3/5</text>
+        <text x="395" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#10B981">60 × 2/3 × 3/5 ＝ 24 公尺</text>
+      </svg>`,
+
+      u2_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">4052.084：從千分位往左跳到千位，共跨 6 格 → 10⁶ 倍</text>
+        <rect x="28" y="48" width="60" height="40" rx="5" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="58" y="64" text-anchor="middle" font-size="10" fill="#4F46E5">千位</text><text x="58" y="81" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">4</text>
+        <rect x="98" y="48" width="60" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8"/><text x="128" y="64" text-anchor="middle" font-size="10">百位</text><text x="128" y="81" text-anchor="middle" font-size="13">0</text>
+        <rect x="168" y="48" width="60" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8"/><text x="198" y="64" text-anchor="middle" font-size="10">十位</text><text x="198" y="81" text-anchor="middle" font-size="13">5</text>
+        <rect x="238" y="48" width="60" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8"/><text x="268" y="64" text-anchor="middle" font-size="10">個位</text><text x="268" y="81" text-anchor="middle" font-size="13">2</text>
+        <circle cx="308" cy="80" r="3.5" fill="#F59E0B"/>
+        <rect x="318" y="48" width="60" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8"/><text x="348" y="64" text-anchor="middle" font-size="10">十分位</text><text x="348" y="81" text-anchor="middle" font-size="13">0</text>
+        <rect x="388" y="48" width="60" height="40" rx="5" fill="#F8FAFC" stroke="#94A3B8"/><text x="418" y="64" text-anchor="middle" font-size="10">百分位</text><text x="418" y="81" text-anchor="middle" font-size="13">8</text>
+        <rect x="458" y="48" width="66" height="40" rx="5" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="491" y="64" text-anchor="middle" font-size="10" fill="#4F46E5">千分位</text><text x="491" y="81" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">4</text>
+        <path d="M491,45 Q275,20 58,45" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,2"/>
+        <text x="280" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#10B981">跨 6 格 ＝ 1,000,000 倍（100 萬倍）</text>
+      </svg>`,
+      u2_s2: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">中文大數四位一節：相鄰一大節相差 10,000 倍</text>
+        <rect x="25" y="30" width="120" height="44" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="85" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">兆節 (10¹²)</text>
+        <rect x="155" y="30" width="120" height="44" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="215" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">億節 (10⁸)</text>
+        <rect x="285" y="30" width="120" height="44" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><text x="345" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">萬節 (10⁴)</text>
+        <rect x="415" y="30" width="120" height="44" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/><text x="475" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">個節 (10⁰)</text>
+        <text x="280" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#1E293B">25 億 × 40 ＝ 1000 億 → ÷10,000 ＝ <tspan fill="#10B981">0.1 兆元</tspan></text>
+      </svg>`,
+      u2_s3: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">二進位 10110 權重展開：1 亮燈相加，0 關燈不加</text>
+        <rect x="30" y="30" width="72" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="66" y="48" text-anchor="middle" font-size="11" fill="#4F46E5">16</text><text x="66" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="#4F46E5">1</text>
+        <rect x="114" y="30" width="72" height="50" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/><text x="150" y="48" text-anchor="middle" font-size="11" fill="#64748B">8</text><text x="150" y="70" text-anchor="middle" font-size="15" fill="#94A3B8">0</text>
+        <rect x="198" y="30" width="72" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="234" y="48" text-anchor="middle" font-size="11" fill="#4F46E5">4</text><text x="234" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="#4F46E5">1</text>
+        <rect x="282" y="30" width="72" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="318" y="48" text-anchor="middle" font-size="11" fill="#4F46E5">2</text><text x="318" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="#4F46E5">1</text>
+        <rect x="366" y="30" width="72" height="50" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/><text x="402" y="48" text-anchor="middle" font-size="11" fill="#64748B">1</text><text x="402" y="70" text-anchor="middle" font-size="15" fill="#94A3B8">0</text>
+        <rect x="452" y="30" width="84" height="50" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="494" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#047857">＝ 22</text>
+        <text x="280" y="104" text-anchor="middle" font-size="12" font-weight="700">16 ＋ 4 ＋ 2 ＝ 22</text>
+      </svg>`,
+
+      u3_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">拆開 3.2 ＝ 0.8 × 4，分別找 0.125 與 2.5 湊整</text>
+        <rect x="35" y="34" width="165" height="48" rx="8" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+        <text x="117" y="63" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">0.125 × 0.8 ＝ 0.1</text>
+        <text x="225" y="64" text-anchor="middle" font-size="18" font-weight="800" fill="#F59E0B">×</text>
+        <rect x="250" y="34" width="145" height="48" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="322" y="63" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">4 × 2.5 ＝ 10</text>
+        <text x="420" y="64" text-anchor="middle" font-size="18" font-weight="800" fill="#1E293B">＝</text>
+        <rect x="445" y="34" width="85" height="48" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="487" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#B45309">1</text>
+      </svg>`,
+      u3_s2: `<svg viewBox="0 0 560 118" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">移點平衡（一縮一放、積不變）製造公因數 4.8</text>
+        <rect x="25" y="32" width="145" height="46" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <text x="97" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#B45309">48 × 0.33</text>
+        <text x="192" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#F59E0B">→</text>
+        <rect x="215" y="32" width="145" height="46" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="287" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">4.8 × 3.3</text>
+        <text x="382" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#4F46E5">→</text>
+        <rect x="405" y="28" width="135" height="56" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="472" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">4.8×(6.7＋3.3)</text>
+        <text x="472" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#10B981">＝ 48</text>
+      </svg>`,
+      u3_s3: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">1.25 看成 12.5（擴大 10 倍）→ 多出 9 份 ＝ 36</text>
+        <rect x="65" y="32" width="46" height="24" rx="4" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/><text x="88" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">1份</text>
+        <rect x="65" y="64" width="46" height="24" rx="4" fill="#CCFBF1" stroke="#10B981"/>
+        <rect x="111" y="64" width="380" height="24" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="301" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">多出 10 − 1 ＝ 9 份（對應 36）</text>
+        <text x="280" y="108" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">正確答案（1 份）＝ 36 ÷ 9 ＝ 4</text>
+      </svg>`,
+
+      u4_s1: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <circle cx="80" cy="60" r="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="3,2"/>
+        <path d="M80,60 L80,26 A34,34 0 0,1 97,89.4 Z" fill="#DDD6FE" stroke="#4F46E5" stroke-width="2"/>
+        <text x="80" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">5/12圓＝150°</text>
+        <text x="142" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#F59E0B">÷2 →</text>
+        <circle cx="205" cy="60" r="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="3,2"/>
+        <path d="M205,60 L205,26 A34,34 0 0,1 237.8,51.2 Z" fill="#DDD6FE" stroke="#4F46E5" stroke-width="2"/>
+        <text x="205" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">75°</text>
+        <text x="265" y="65" text-anchor="middle" font-size="16" font-weight="700" fill="#F59E0B">＋</text>
+        <circle cx="325" cy="60" r="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="3,2"/>
+        <path d="M325,60 L357.8,51.2 A34,34 0 0,1 325,94 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+        <text x="325" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#D97706">105°</text>
+        <text x="385" y="65" text-anchor="middle" font-size="16" font-weight="700" fill="#10B981">＝</text>
+        <circle cx="455" cy="60" r="34" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="3,2"/>
+        <path d="M455,26 A34,34 0 0,1 455,94 Z" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+        <text x="455" y="110" text-anchor="middle" font-size="11.5" font-weight="800" fill="#10B981">180° ＝ 1/2 圓</text>
+      </svg>`,
+      u4_s2: `<svg viewBox="0 0 560 130" class="w-full max-w-lg mx-auto">
+        <circle cx="95" cy="65" r="46" fill="#FFF" stroke="#4F46E5" stroke-width="2.5"/>
+        <path d="M95,65 L128,70.8 A34,34 0 0,1 124.4,82 Z" fill="#FEF3C7"/>
+        <line x1="95" y1="65" x2="125" y2="70.3" stroke="#4F46E5" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="95" y1="65" x2="130" y2="85.2" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="95" cy="65" r="3" fill="#1E293B"/>
+        <text x="95" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">3:20（夾角 20°）</text>
+        <rect x="180" y="20" width="350" height="90" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="355" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#D97706">分針(20分)：20 × 6° ＝ 120°</text>
+        <text x="355" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">時針(3:20)：3×30° ＋ 20×0.5° ＝ 100°</text>
+        <text x="355" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#10B981">兩針較小夾角 ＝ 120° − 100° ＝ 20°</text>
+      </svg>`,
+      u4_s3: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <circle cx="110" cy="62" r="46" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>
+        <path d="M110,62 L156,62 A46,46 0 0,1 64,62 Z" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/>
+        <path d="M110,62 L133,22.2 A46,46 0 0,1 156,62 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+        <path d="M110,62 L64,62 A46,46 0 0,1 133,22.2 Z" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/>
+        <text x="92" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4F46E5">甲(2份)</text>
+        <text x="136" y="52" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">乙(1)</text>
+        <text x="110" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">丙(3份)</text>
+        <rect x="200" y="20" width="330" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="365" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">360° ÷ (1＋2＋3) ＝ 60°（乙）</text>
+        <text x="365" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#10B981">甲 ＝ 120°（1/3 圓）、丙 ＝ 180°</text>
+      </svg>`,
+
+      u5_s1: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+        <text x="120" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">1. 正面凹字形截面積</text>
+        <rect x="35" y="26" width="170" height="82" fill="#FEF3C7" stroke="#F59E0B" stroke-dasharray="4,3"/>
+        <polygon points="35,26 86,26 86,72 154,72 154,26 205,26 205,108 35,108" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="120" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">挖空 8×6</text>
+        <text x="120" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">截面積 ＝ 152</text>
+        <text x="255" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#F59E0B">×12 →</text>
+        <text x="415" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10B981">2. 降維求立體體積</text>
+        <polygon points="315,46 347,26 390,26 358,46" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.5"/>
+        <polygon points="358,46 390,26 390,62 358,82" fill="#A5B4FC" stroke="#4F46E5" stroke-width="1.5"/>
+        <polygon points="358,82 390,62 448,62 416,82" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+        <polygon points="416,46 448,26 491,26 459,46" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.5"/>
+        <polygon points="459,46 491,26 491,90 459,110" fill="#A5B4FC" stroke="#4F46E5" stroke-width="1.5"/>
+        <polygon points="315,46 358,46 358,82 416,82 416,46 459,46 459,110 315,110" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+        <text x="387" y="101" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">152×12 ＝ 1824 cm³</text>
+      </svg>`,
+      u5_s2: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+        <text x="90" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10B981">原正方體 (1份)</text>
+        <polygon points="72,66 88,56 113,56 97,66" fill="#CCFBF1" stroke="#10B981" stroke-width="1.5"/>
+        <polygon points="97,66 113,56 113,81 97,91" fill="#99F6E4" stroke="#10B981" stroke-width="1.5"/>
+        <rect x="72" y="66" width="25" height="25" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="215" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">邊長×3 → 體積×27</text>
+        <text x="405" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">放大後 (3×3×3＝27份)</text>
+        <polygon points="340,46 370,28 445,28 415,46" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+        <polygon points="415,46 445,28 445,103 415,121" fill="#FDE68A" stroke="#F59E0B" stroke-width="1.5"/>
+        <rect x="340" y="46" width="75" height="75" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+        <line x1="365" y1="46" x2="365" y2="121" stroke="#F59E0B"/><line x1="390" y1="46" x2="390" y2="121" stroke="#F59E0B"/>
+        <line x1="340" y1="71" x2="415" y2="71" stroke="#F59E0B"/><line x1="340" y1="96" x2="415" y2="96" stroke="#F59E0B"/>
+        <rect x="340" y="96" width="25" height="25" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/>
+        <text x="495" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">增 26 份</text>
+      </svg>`,
+      u5_s3: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <rect x="35" y="24" width="54" height="54" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="62" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">底層 9</text>
+        <text x="115" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#F59E0B">＋</text>
+        <rect x="140" y="33" width="36" height="36" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/><text x="158" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">中層 4</text>
+        <text x="200" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#F59E0B">＋</text>
+        <rect x="225" y="42" width="18" height="18" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><text x="234" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">頂層 1</text>
+        <text x="275" y="56" text-anchor="middle" font-size="16" font-weight="700">＝</text>
+        <rect x="305" y="24" width="220" height="58" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="415" y="48" text-anchor="middle" font-size="12" font-weight="700">共 14 顆（每顆 2³＝8 cm³）</text>
+        <text x="415" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#10B981">總體積 ＝ 14 × 8 ＝ 112 cm³</text>
+      </svg>`,
+
+      u6_s1: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <rect x="25" y="18" width="510" height="78" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="280" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">15.7 ÷ 4 ＝ 3.9 … 0.1（商、被除數、餘數小數點三點一線！）</text>
+        <text x="280" y="66" text-anchor="middle" font-size="12" fill="#EF4444" font-weight="700">✗ 錯誤：4 × 3.9 ＋ 1 ＝ 16.6 ≠ 15.7</text>
+        <text x="280" y="88" text-anchor="middle" font-size="12.5" fill="#10B981" font-weight="800">✓ 正確驗算：4 × 3.9 ＋ 0.1 ＝ 15.7</text>
+      </svg>`,
+      u6_s2: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="30" width="115" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="77" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">① 先約分</text>
+        <text x="152" y="60" text-anchor="middle" font-size="16" font-weight="700">→</text>
+        <rect x="170" y="30" width="125" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="232" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">② 拆解分母</text>
+        <rect x="330" y="12" width="210" height="40" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/><text x="435" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">只含 2 和 5 → 有限小數 ✓</text>
+        <rect x="330" y="62" width="210" height="40" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><text x="435" y="87" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">含 3, 7, 11… → 循環小數</text>
+      </svg>`,
+      u6_s3: `<svg viewBox="0 0 560 115" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">1 ÷ 7 ＝ 0.142857 142857 …（每 6 位一組，每組和 ＝ 27）</text>
+        <rect x="25" y="30" width="150" height="32" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/><text x="100" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#4F46E5">1 4 2 8 5 7</text>
+        <text x="225" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">⋯ 共 8 組 ⋯</text>
+        <rect x="285" y="30" width="245" height="32" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="407" y="51" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">餘 2 位：1 , [4] ← 第 50 位</text>
+        <text x="280" y="94" text-anchor="middle" font-size="12" font-weight="700">50 ÷ 6 ＝ 8 … 2　｜　前 50 位總和 ＝ 27×8 ＋ 1 ＋ 4 ＝ <tspan fill="#10B981">221</tspan></text>
+      </svg>`,
+
+      u7_s1: `<svg viewBox="0 0 560 112" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">面積階梯：往大單位爬一格 ÷100（小數點左移 2 位）</text>
+        <rect x="20" y="34" width="102" height="38" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="71" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">平方公尺 m²</text>
+        <text x="142" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#F59E0B">÷100→</text>
+        <rect x="164" y="34" width="90" height="38" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="209" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">公畝 a</text>
+        <text x="274" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#F59E0B">÷100→</text>
+        <rect x="296" y="34" width="90" height="38" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="341" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">公頃 ha</text>
+        <text x="406" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">÷100→</text>
+        <rect x="428" y="34" width="108" height="38" rx="8" fill="#F8FAFC" stroke="#94A3B8"/><text x="482" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">平方公里 km²</text>
+        <text x="280" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#10B981">250 × 160 ＝ 40,000 m² ＝ 400 a ＝ 4 ha</text>
+      </svg>`,
+      u7_s2: `<svg viewBox="0 0 560 110" class="w-full max-w-lg mx-auto">
+        <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">橋樑總限重 5 t ＝ 5000 kg</text>
+        <rect x="30" y="30" width="280" height="34" rx="4" fill="#E2E8F0" stroke="#475569" stroke-width="1.8"/><text x="170" y="52" text-anchor="middle" font-size="12" font-weight="700">空車 2.8 t（2800 kg）</text>
+        <rect x="310" y="30" width="220" height="34" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="420" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">可載貨 2200 kg</text>
+        <text x="280" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#10B981">2200 ÷ 45 ＝ 48 箱 … 40 kg → 最多 48 箱</text>
+      </svg>`,
+      u7_s3: `<svg viewBox="0 0 560 105" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="28" width="104" height="46" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="72" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">0.6 公頃</text>
+        <text x="148" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F59E0B">×100→</text>
+        <rect x="172" y="28" width="104" height="46" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="224" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">60 公畝</text>
+        <text x="300" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">×85→</text>
+        <rect x="324" y="28" width="96" height="46" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/><text x="372" y="56" text-anchor="middle" font-size="12" font-weight="700">5100 kg</text>
+        <text x="440" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#10B981">→</text>
+        <rect x="458" y="28" width="82" height="46" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="499" y="56" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">5.1 公噸</text>
+      </svg>`,
+
+      u8_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <text x="22" y="28" font-size="11.5" font-weight="700" fill="#4F46E5">原價</text>
+        <rect x="75" y="14" width="250" height="22" rx="4" fill="#E2E8F0" stroke="#475569"/><text x="200" y="29" text-anchor="middle" font-size="11" font-weight="700">100 元（基準 100%）</text>
+        <text x="22" y="62" font-size="11.5" font-weight="700" fill="#10B981">漲20%</text>
+        <rect x="75" y="48" width="300" height="22" rx="4" fill="#CCFBF1" stroke="#10B981"/><text x="225" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">100 ＋ 20 ＝ 120 元</text>
+        <text x="22" y="96" font-size="11.5" font-weight="700" fill="#D97706">跌20%</text>
+        <rect x="75" y="82" width="240" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B"/><text x="195" y="97" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">120 − 24 ＝ 96 元（便宜 4%）</text>
+      </svg>`,
+      u8_s2: `<svg viewBox="0 0 560 112" class="w-full max-w-lg mx-auto">
+        <rect x="20" y="18" width="110" height="46" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="75" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">成本 (1)</text>
+        <text x="166" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10B981">×1.3 →</text>
+        <rect x="202" y="18" width="115" height="46" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="259" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">定價 (1.3)</text>
+        <text x="358" y="46" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F59E0B">×0.85 →</text>
+        <rect x="398" y="18" width="138" height="46" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="467" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">售價 (1.105)</text>
+        <text x="280" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">利潤率 0.105 對應 42 元 → 成本 ＝ 42 ÷ 0.105 ＝ 400 元</text>
+      </svg>`,
+      u8_s3: `<svg viewBox="0 0 560 122" class="w-full max-w-lg mx-auto">
+        <rect x="40" y="20" width="120" height="58" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/><text x="100" y="54" text-anchor="middle" font-size="11" fill="#1E40AF">水 240g</text>
+        <rect x="40" y="78" width="120" height="24" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="100" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">糖 60g(不變)</text>
+        <text x="225" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#10B981">＋100g水 →</text>
+        <rect x="290" y="20" width="230" height="58" fill="#DBEAFE" stroke="#10B981" stroke-width="2"/><text x="405" y="54" text-anchor="middle" font-size="11" fill="#1E40AF">水 340g（占 85%）</text>
+        <rect x="290" y="78" width="230" height="24" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="405" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">糖 60g 占 15% → 總重 400g</text>
+      </svg>`,
+
+      u9_s1: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <rect x="45" y="22" width="170" height="78" fill="#CBD5E1" stroke="#1E293B" stroke-width="2"/>
+        <rect x="65" y="22" width="130" height="58" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.5"/>
+        <line x1="65" y1="22" x2="195" y2="22" stroke="#FFF" stroke-width="3"/>
+        <text x="130" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">內長 24−4＝20</text>
+        <text x="130" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">內高 12−2＝10</text>
+        <rect x="245" y="22" width="285" height="78" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="387" y="48" text-anchor="middle" font-size="12" font-weight="700">無蓋：長寬扣 2 倍厚，高扣 1 倍厚</text>
+        <text x="387" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="#10B981">20 × 14 × 10 ＝ 2800 mL</text>
+      </svg>`,
+      u9_s2: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <rect x="35" y="18" width="125" height="86" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+        <rect x="36" y="19" width="123" height="22" fill="#FEF3C7"/><text x="97" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">空位 3000</text>
+        <text x="97" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">原水深 20cm</text>
+        <text x="200" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#10B981">放石頭 →</text>
+        <rect x="240" y="18" width="125" height="86" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+        <ellipse cx="302" cy="82" rx="30" ry="14" fill="#64748B"/><text x="302" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">石頭</text>
+        <rect x="388" y="42" width="142" height="60" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+        <text x="459" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">溢出 600 mL</text>
+        <text x="459" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">3000＋600＝3600</text>
+      </svg>`,
+      u9_s3: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+        <rect x="25" y="22" width="100" height="76" fill="#FFF" stroke="#4F46E5" stroke-width="2"/>
+        <rect x="26" y="42" width="98" height="55" fill="#DBEAFE"/><text x="75" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">甲:400×15</text>
+        <rect x="138" y="22" width="52" height="76" fill="#FFF" stroke="#4F46E5" stroke-width="2"/><text x="164" y="64" text-anchor="middle" font-size="11" fill="#64748B">乙空</text>
+        <text x="235" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#F59E0B">連通 →</text>
+        <rect x="278" y="22" width="252" height="76" fill="#FFF" stroke="#10B981" stroke-width="2"/>
+        <rect x="279" y="60" width="250" height="37" fill="#CCFBF1"/>
+        <line x1="446" y1="22" x2="446" y2="98" stroke="#10B981" stroke-dasharray="4,3"/>
+        <text x="404" y="46" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4F46E5">共同水深 ＝ 6000 ÷ 600 ＝ 10 cm</text>
+      </svg>`,
+
+      u10_s1: `<svg viewBox="0 0 560 108" class="w-full max-w-lg mx-auto">
+        <rect x="25" y="18" width="135" height="50" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="92" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">n角柱邊：3n</text>
+        <text x="182" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#F59E0B">＋</text>
+        <rect x="204" y="18" width="135" height="50" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="271" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">n角錐邊：2n</text>
+        <text x="362" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#10B981">＝</text>
+        <rect x="384" y="18" width="150" height="50" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="459" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">5n＝35 → n＝7</text>
+        <text x="280" y="94" text-anchor="middle" font-size="12" font-weight="700">七角柱；七角錐頂點數 ＝ 7 ＋ 1 ＝ 8 個</text>
+      </svg>`,
+      u10_s2: `<svg viewBox="0 0 560 105" class="w-full max-w-lg mx-auto">
+        <rect x="25" y="20" width="105" height="48" rx="8" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="77" y="49" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">V ＝ 12</text>
+        <text x="150" y="50" text-anchor="middle" font-size="18" font-weight="700">＋</text>
+        <rect x="170" y="20" width="105" height="48" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/><text x="222" y="49" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">F ＝ 8</text>
+        <text x="295" y="50" text-anchor="middle" font-size="18" font-weight="700">−</text>
+        <rect x="315" y="20" width="105" height="48" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="367" y="49" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">E ＝ 18</text>
+        <text x="442" y="50" text-anchor="middle" font-size="18" font-weight="700">＝</text>
+        <circle cx="490" cy="44" r="22" fill="#4F46E5"/><text x="490" y="50" text-anchor="middle" font-size="16" font-weight="800" fill="#FFF">2</text>
+        <text x="280" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">歐拉公式：V ＋ F − E ＝ 2</text>
+      </svg>`,
+      u10_s3: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+        <rect x="38" y="12" width="32" height="32" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="54" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">1</text>
+        <rect x="70" y="12" width="32" height="32" fill="#E2E8F0" stroke="#475569"/><text x="86" y="33" text-anchor="middle" font-size="12" font-weight="700">2</text>
+        <rect x="70" y="44" width="32" height="32" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="86" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">3</text>
+        <rect x="102" y="44" width="32" height="32" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="118" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">4</text>
+        <rect x="134" y="44" width="32" height="32" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="150" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">5</text>
+        <rect x="134" y="76" width="32" height="32" fill="#E2E8F0" stroke="#475569"/><text x="150" y="97" text-anchor="middle" font-size="12" font-weight="700">6</text>
+        <rect x="205" y="18" width="325" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <text x="367" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">2-3-1 型展開圖找對面</text>
+        <text x="225" y="66" font-size="11.5" font-weight="700" fill="#4F46E5">• 同排跳一格：3 對 5</text>
+        <text x="225" y="88" font-size="11.5" font-weight="700" fill="#B45309">• Z 字形頭尾：1 對 4（剩 2 對 6）</text>
+      </svg>`
+    };
+
+    // ==========================================
+    // 3. 全 10 單元完整資料結構（60 題挑戰題）
+    // ==========================================
+    const UNITS_DATA = [
+      {
+        id: 1, title: '分數的計算', icon: '🍰', interactiveId: 'lab_u1',
+        core: '分數表示整數相除、整數的分數倍、分數的分數倍',
+        extension: '乘數伸縮規律、連鎖約分、餘量連乘基準轉換',
+        techniquesSummary: '連鎖約分消去術、分配律拆數巧算、餘量連乘模型',
+        goal: '跨越硬算通分與大數相乘，掌握連鎖約分法、分配律拆數巧算以及圖解面積與「餘量連乘」思維。',
+        concepts: [
+          { title: '1. 乘數與積的「大小伸縮規律」', body: '<p class="text-slate-700">被乘數大於 0 時：乘上<strong>真分數（＜1）</strong>積變小；乘上<strong>假分數（＞1）</strong>積變大。若 甲×A ＝ 乙×B（結果不為 0），<strong>乘上的數越大，原本的數就越小</strong>。</p>' },
+          { title: '2. 「約分優先」與看清基準量（全部的 vs. 剩下的）', body: '<p class="text-slate-700">連乘算式先斜向約分再乘；遇到「再用掉<strong>剩下的</strong>幾分之幾」，基準量已縮水，必須透過<strong>餘量連乘</strong>換算回整體。</p>' }
+        ],
+        skills: [
+          { name: '連鎖約分消去術', mantra: '括號先化成分數排一列，分子分母斜向連鎖約分，只留頭尾！', problem: `計算：(1−${F(1,2)}) × (1−${F(1,3)}) × (1−${F(1,4)}) × ⋯ × (1−${F(1,10)})`, svg: SVGS.u1_s1, trap: '一個一個從左乘到右，數字越乘越大。', solution: `化為 ${F(1,2)}×${F(2,3)}×${F(3,4)}×⋯×${F(9,10)}，中間 2～9 斜向約掉，只剩 <strong>${F(1,10)}</strong>。` },
+          { name: '分配律拆數巧算', mantra: '把整數拆成「分母 ± 1」，刻意製造與分母直接約分的組合！', problem: `巧算：25 × ${F(23,24)}`, svg: SVGS.u1_s2, trap: '直接算 25 × 23 ＝ 575 再除以 24 化成帶分數。', solution: `拆成 (24＋1)×${F(23,24)} ＝ 24×${F(23,24)} ＋ ${F(23,24)} ＝ <strong>${F(23,24,23)}</strong>。` },
+          { name: '餘量連乘模型', mantra: '直接鎖定每階段「留下來的比例」連乘，一次算出最終佔比！', problem: `60 公尺彩帶先用掉全部的 ${F(1,3)}，再用掉<strong>剩下的</strong> ${F(2,5)}，最後剩幾公尺？`, svg: SVGS.u1_s3, trap: '誤用 1 − 1/3 − 2/5，忘記第二次基準量是「剩下的」。', solution: `留下比例：${F(2,3)} × ${F(3,5)} ＝ ${F(2,5)}；長度 ＝ 60 × ${F(2,5)} ＝ <strong>24 公尺</strong>。` }
+        ],
+        challenges: [
+          { level: 1, title: '借整數拆項巧算', q: `用分配律巧算：${F(7,8,19)} × 8`, hint: '19又7/8 只差 1/8 就到 20！', ans: `(20 − ${F(1,8)}) × 8 ＝ 160 − 1 ＝ <strong>159</strong>。` },
+          { level: 1, title: '分數倍的大小推理', q: `甲、乙、丙皆大於 0，且 甲×${F(4,5)} ＝ 乙×${F(6,5)} ＝ 丙×1，請由大到小排列。`, hint: '乘積相等時，乘上的分數越大，原本的數越小。', ans: `因 ${F(6,5)} ＞ 1 ＞ ${F(4,5)}，故 <strong>甲 ＞ 丙 ＞ 乙</strong>。` },
+          { level: 2, title: '加法連鎖約分', q: `計算：(1＋${F(1,2)}) × (1＋${F(1,3)}) × ⋯ × (1＋${F(1,19)})`, hint: '先將每個括號化為假分數：3/2 × 4/3 × … × 20/19。', ans: `斜向約掉 3～19，剩下 ${F(20,2)} ＝ <strong>10</strong>。` },
+          { level: 2, title: '農地面積分割', q: `480 m² 農地，${F(1,4)} 種高麗菜，<strong>剩下農地</strong>的 ${F(2,3)} 種玉米，其餘種草莓，草莓面積是多少？`, hint: '種完高麗菜剩 3/4，種完玉米留下剩下的 1/3。', ans: `480 × ${F(3,4)} × ${F(1,3)} ＝ <strong>120 平方公尺</strong>。` },
+          { level: 3, title: '減法拆數與借位', q: `巧算：48 × ${F(47,49)}`, hint: '把 48 拆成 (49 − 1) 展開！', ans: `(49−1)×${F(47,49)} ＝ 47 − ${F(47,49)} ＝ <strong>${F(2,49,46)}</strong>。` },
+          { level: 3, title: '雙重倒推還原', q: `一桶柳橙汁第一天喝 ${F(1,3)}，第二天喝<strong>剩下的</strong> ${F(1,2)}，最後剩 500 mL，原本有多少 mL？`, hint: '算出最後剩整桶的幾分之幾：2/3 × 1/2。', ans: `最後剩整桶的 ${F(1,3)} ＝ 500 mL，故原本有 500 × 3 ＝ <strong>1500 mL</strong>。` }
+        ]
+      },
+      {
+        id: 2, title: '數的十進位結構', icon: '🔟', interactiveId: 'lab_u2',
+        core: '十進位位值與結構、大數與小數讀寫、十倍與百分之一關係',
+        extension: '科學記號與指數密碼、位值跨距倍數、二進位權重展開',
+        techniquesSummary: '位值跨距定位法、單位縮寫估算法、位值權重展開法',
+        goal: '掌握位值跨距倍數、四位一節大數縮寫估算與二進位權重展開，建立對超大數與極小數的數感。',
+        concepts: [
+          { title: '1. 大數四位一節與指數密碼', body: '<p class="text-slate-700">中文大數四位一節：<strong>1 萬 ＝ 10⁴</strong>、<strong>1 億 ＝ 10⁸</strong>、<strong>1 兆 ＝ 10¹²</strong>；相鄰兩位差 10 倍，跨越 k 格差 <strong>10ᵏ 倍</strong>。</p>' },
+          { title: '2. 電腦的語言：二進位（滿 2 進 1）', body: '<p class="text-slate-700">二進位只用 0 和 1，由右到左位值權重依序為 <strong>1、2、4、8、16、32…</strong>（每次乘以 2）。</p>' }
+        ],
+        skills: [
+          { name: '位值跨距定位法', mantra: '標出兩數位值，從右往左數跳了 k 格，就是 1 後面補 k 個 0 倍！', problem: '在 4052.084 中，最左邊的 4 是最右邊的 4 所代表數值的幾倍？', svg: SVGS.u2_s1, trap: '用 4000 ÷ 0.004 硬算時少數或漏補一個零。', solution: '千分位往左跳到千位共跨 6 格，故為 10⁶ ＝ <strong>1,000,000 倍</strong>（100 萬倍）。' },
+          { name: '單位縮寫估算法', mantra: '保留「萬、億、兆」當單位標籤先算數字，最後再四位一節進位！', problem: '科技廠一年產 25 億顆晶片，每顆 40 元，年產值是多少兆元？', svg: SVGS.u2_s2, trap: '展開寫出 2,500,000,000 × 40，極容易數錯零的個數。', solution: '25 億 × 40 ＝ 1000 億；因 1 兆 ＝ 10,000 億，故為 <strong>0.1 兆元</strong>。' },
+          { name: '位值權重展開法（二進位解碼）', mantra: '由右往左寫出二進位權重 1, 2, 4, 8, 16…，遇到 1 就加起來！', problem: '二進位密碼 10110 代表十進位中的哪一個數？', svg: SVGS.u2_s3, trap: '誤把 10110 當成十進位的一萬零一百一十。', solution: '1×16 ＋ 0×8 ＋ 1×4 ＋ 1×2 ＋ 0×1 ＝ <strong>22</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '位值展開重組', q: '由「3 億、5 百萬、8 千、4 個 0.1、7 個 0.001」組成的數：(1) 寫作什麼？(2) 百萬位是千位的幾倍？', hint: '沒提到的位值要補 0；千位到百萬位跨 3 格。', ans: '(1) <strong>305,008,000.407</strong>；(2) 跨 3 格 ＝ <strong>1000 倍</strong>。' },
+          { level: 1, title: '億萬大數單位轉換', q: '光每秒走 30 萬公里，1 分鐘（60 秒）走多少公里？分別用「萬」和「億」表示。', hint: '先保留萬字乘以 60，再除以 10,000 換成億。', ans: '30萬×60 ＝ <strong>1800 萬公里</strong> ＝ <strong>0.18 億公里</strong>。' },
+          { level: 2, title: '小數點移位差倍', q: '一個二位小數，小數點向右移兩位後比原數多 342.54，求原數。', hint: '右移兩位變 100 倍，多出 100 − 1 ＝ 99 倍。', ans: '342.54 ÷ 99 ＝ <strong>3.46</strong>。' },
+          { level: 2, title: '二進位雙向解碼', q: '(1) 二進位 11001 轉十進位是多少？(2) 十進位 13 轉二進位是多少？', hint: '13 ＝ 8 ＋ 4 ＋ 1。', ans: '(1) 16＋8＋1 ＝ <strong>25</strong>；(2) 8＋4＋0＋1 → <strong>1101</strong>。' },
+          { level: 3, title: '位值對調的秘密', q: '三位數的百位比個位多 4，百位與個位對調後，原數比新數大多少？十位數字會影響結果嗎？', hint: '原數 − 新數 ＝ 99 × (百位 − 個位)。', ans: '99 × 4 ＝ <strong>大 396</strong>；十位數字相減抵銷，<strong>不會改變</strong>。' },
+          { level: 3, title: '一億張紙有多高？', q: '100 張紙厚 1 公分，1 億張紙疊起來高幾公尺？約幾座 500 公尺的台北 101？', hint: '1 億 ÷ 100 ＝ 100 萬公分，再除以 100 換成公尺。', ans: '1,000,000 cm ＝ <strong>10,000 公尺</strong>；10000 ÷ 500 ＝ <strong>20 座</strong>。' }
+        ]
+      },
+      {
+        id: 3, title: '小數的乘法', icon: '✖️', interactiveId: 'lab_u3',
+        core: '多位小數乘整數、小數的小數倍、積的小數點位置',
+        extension: '末位去0陷阱、移點平衡積不變、近似值面積誤差',
+        techniquesSummary: '湊整數黃金搭檔法、移點平衡公因數法、移點倍數還原法',
+        goal: '擺脫硬算直式，靈活運用黃金搭檔湊整、移點平衡提公因數與近似值面積誤差分析。',
+        concepts: [
+          { title: '1. 積的小數位數與「去 0 陷阱」', body: '<p class="text-slate-700">必須<strong>先點完小數點，再劃掉末尾的 0</strong>。只要末位相乘產生 0（如 4×5），化簡後的實際小數位數就會變少。</p>' },
+          { title: '2. 移點平衡（積不變）與黃金搭檔', body: '<p class="text-slate-700">一因數右移 1 位、另一因數左移 1 位，<strong>積不變</strong>；牢記 <strong>0.25×4＝1</strong>、<strong>0.125×8＝1</strong>。</p>' }
+        ],
+        skills: [
+          { name: '湊整數黃金搭檔法', mantra: '把合數拆成 4 或 8 的倍數，和 0.25、0.125 配對湊出 1 或 10！', problem: '巧算：0.125 × 3.2 × 2.5', svg: SVGS.u3_s1, trap: '從左到右硬算直式乘法。', solution: '3.2 拆成 0.8×4：(0.125×0.8)×(4×2.5) ＝ 0.1×10 ＝ <strong>1</strong>。' },
+          { name: '移點平衡公因數法', mantra: '數字排列相同只差小數點？用積不變原則製造公因數再提出！', problem: '巧算：4.8 × 6.7 ＋ 48 × 0.33', svg: SVGS.u3_s2, trap: '硬算兩個乘法再相加。', solution: '48×0.33 ＝ 4.8×3.3；提出 4.8：4.8×(6.7＋3.3) ＝ <strong>48</strong>。' },
+          { name: '移點倍數還原法', mantra: '看錯小數點導致積變 10 倍，差量 ÷ (10−1) 秒求原正確答案！', problem: '計算「某數 × 1.25」誤看成 12.5，結果比正確答案多 36，求原正確答案。', svg: SVGS.u3_s3, trap: '不知原數是多少而卡住。', solution: '錯積是正確答案的 10 倍，多出 9 倍 ＝ 36，故原正確答案 ＝ 36 ÷ 9 ＝ <strong>4</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '末位去 0 與位數推理', q: '已知 24×15＝360：(1) 2.4×1.5＝？(2) 0.24×0.15＝？(3) 為何 (2) 化簡後不是四位小數？', hint: '先點小數點再劃掉末尾的 0。', ans: '(1) <strong>3.6</strong>；(2) <strong>0.036</strong>；(3) 末位 4×5＝20 產生 0，化簡後被劃掉。' },
+          { level: 1, title: '免算比大小', q: '填入 ＞、＜ 或 ＝：(1) 5.48×0.99 □ 5.48；(2) 3.72×1.01 □ 3.72×0.98；(3) 0.64×25 □ 6.4×2.5', hint: '看乘數與 1 的關係，以及移點平衡原則。', ans: '(1) <strong>＜</strong>；(2) <strong>＞</strong>；(3) <strong>＝</strong>。' },
+          { level: 2, title: '黃金搭檔與拆數巧算', q: '巧算：(1) 1.25 × 0.7 × 8 × 0.5；(2) 4.6 × 9.9', hint: '9.9 拆成 (10 − 0.1)。', ans: '(1) 10 × 0.35 ＝ <strong>3.5</strong>；(2) 46 − 0.46 ＝ <strong>45.54</strong>。' },
+          { level: 2, title: '移點平衡提公因數', q: '巧算：3.7 × 5.4 ＋ 0.37 × 46', hint: '把 0.37 × 46 轉成 3.7 × 4.6。', ans: '3.7 × (5.4 ＋ 4.6) ＝ 3.7 × 10 ＝ <strong>37</strong>。' },
+          { level: 3, title: '超長零位小數乘法', q: '0.00…0(20個0)25 × 0.00…0(15個0)4，化簡後小數點後有幾個 0？', hint: '總小數位數 22＋16＝38 位，25×4＝100 佔 3 位。', ans: '100 前需補 38−3＝35 個 0，劃掉末尾兩 0 後仍剩 <strong>35 個 0</strong>。' },
+          { level: 3, title: '近似值的面積誤差', q: '菜園長寬四捨五入到個位為 8m 和 5m：(1) 最小實際面積？(2) 用 40m² 估算最多高估多少？', hint: '四捨五入到個位，下限各減 0.5。', ans: '(1) 7.5 × 4.5 ＝ <strong>33.75 m²</strong>；(2) 40 − 33.75 ＝ <strong>6.25 m²</strong>。' }
+        ]
+      },
+      {
+        id: 4, title: '扇形', icon: '🕒', interactiveId: 'lab_u4',
+        core: '認識扇形、圓心角、1/2・1/3・1/4・1/6 圓等常見扇形',
+        extension: '圓心角免π面積比例、時鐘雙針轉速差、周角360°排容',
+        techniquesSummary: '比例轉化法、時鐘雙針定位法、周角基準分配法',
+        goal: '掌握圓心角與幾分之幾圓換算、時鐘雙針相對轉速與周角 360° 比例分配與重疊排容。',
+        concepts: [
+          { title: '1. 圓心角與免 π 面積比例', body: '<p class="text-slate-700">幾分之幾圓 ＝ 圓心角 ÷ 360°。半徑相同時，圓心角是幾倍，扇形面積就是幾倍。</p>' },
+          { title: '2. 時鐘轉速差與重疊排容', body: '<p class="text-slate-700"><strong>分針每分走 6°、時針每分走 0.5°</strong>（每分追近 5.5°）。兩扇形重疊時：總圓心角 ＝ 甲 ＋ 乙 − 重疊角。</p>' }
+        ],
+        skills: [
+          { name: '比例轉化法', mantra: '分數與度數混算時，先統一轉成度數加減，最後再除以 360° 約分！', problem: `${F(5,12)} 圓扇形對折 1 次後，再拼上 105° 同半徑扇形，是幾分之幾圓？`, svg: SVGS.u4_s1, trap: '硬把 105° 換分數再通分計算。', solution: `150° ÷ 2 ＋ 105° ＝ 180° ＝ <strong>${F(1,2)} 圓</strong>。` },
+          { name: '時鐘雙針定位法', mantra: '以 12 點為 0°，分別算分針與時針角度，大角減小角！', problem: '3 點 20 分時，時針和分針的較小夾角是幾度？', svg: SVGS.u4_s2, trap: '以為時針還停在 3（90°），錯算成 30°。', solution: '分針 20×6°＝120°；時針 3×30°＋20×0.5°＝100°；夾角 ＝ <strong>20°</strong>。' },
+          { name: '周角基準分配法', mantra: '最小扇形設為 1 份，用 360° ÷ 總份數 求出 1 份！', problem: '圓剪成甲乙丙三扇形，甲是乙的 2 倍、丙是乙的 3 倍，求各角與甲是幾分之幾圓？', svg: SVGS.u4_s3, trap: '不知從哪個角開始算。', solution: `總份數 1+2+3＝6 份，乙＝60°、甲＝<strong>120°</strong>（${F(1,3)}圓）、丙＝180°。` }
+        ],
+        challenges: [
+          { level: 1, title: '披薩分割與比例', q: `圓形披薩平分 9 塊，吃掉 2 塊和 ${F(1,2,1)} 塊，剩下合起來幾度？是幾分之幾圓？`, hint: '每塊 40°，剩下 5.5 塊。', ans: `5.5 × 40° ＝ <strong>220°</strong>；${F(220,360)} ＝ <strong>${F(11,18)} 圓</strong>。` },
+          { level: 1, title: '周角和差分配', q: '兩扇形拼成一個圓，大扇形比小扇形多 80°，求兩扇形圓心角。', hint: '先扣掉 80° 再平分。', ans: '小 (360−80)÷2 ＝ <strong>140°</strong>；大 ＝ <strong>220°</strong>。' },
+          { level: 2, title: '時鐘夾角實戰', q: '8 點 30 分時，時針與分針的較小角是幾度？相當於幾分之幾圓？', hint: '分針 180°；時針 8×30°＋30×0.5°＝255°。', ans: `255° − 180° ＝ <strong>75°</strong>；${F(75,360)} ＝ <strong>${F(5,24)} 圓</strong>。` },
+          { level: 2, title: '免 π 面積比例', q: `同半徑甲、乙扇形，甲為 ${F(3,8)} 圓、乙為 90° 且面積 24 cm²，求甲面積。`, hint: '乙是 1/4 圓，先乘 4 算出全圓面積。', ans: `全圓 24×4＝96 cm²；甲 ＝ 96 × ${F(3,8)} ＝ <strong>36 cm²</strong>。` },
+          { level: 3, title: '折扇重疊排容', q: `兩張同半徑 ${F(5,12)} 圓重疊組合成 240° 大扇形，求重疊角。`, hint: '兩張原本合計 300°。', ans: '300° − 240° ＝ <strong>60°</strong>。' },
+          { level: 3, title: '時鐘追趕問題', q: '從 2 點整開始，經過幾分鐘時針和分針第一次重疊？（用帶分數表示）', hint: '2 點整落後 60°，每分追近 5.5°。', ans: `60 ÷ 5.5 ＝ 120 ÷ 11 ＝ <strong>${F(10,11,10)} 分鐘</strong>。` }
+        ]
+      },
+      {
+        id: 5, title: '體積', icon: '🧊', interactiveId: 'lab_u5',
+        core: '長方體與正方體體積、立方公尺換算、複合形體體積',
+        extension: '截面積降維法、三次方縮放效應、裝箱取整與十字挖空排容',
+        techniquesSummary: '裝箱取整上限法、邊長倍數三次方效應、複合立體切割與填補',
+        goal: '跨越單純套長×寬×高，掌握截面積降維法、三次方縮放效應、逐邊取整裝箱與十字貫穿挖空排容。',
+        concepts: [
+          { title: '1. 截面積降維與三次方效應', body: '<p class="text-slate-700">前後切面一致的形體直接算<strong>截面積 × 厚度</strong>；邊長變 n 倍時，表面積變 <strong>n² 倍</strong>、體積變 <strong>n³ 倍</strong>。</p>' },
+          { title: '2. 裝箱逐邊取整陷阱', body: '<p class="text-slate-700">大箱裝小積木<strong>絕不可用大體積 ÷ 小體積</strong>，必須長、寬、高各自無條件捨去取整再相乘。</p>' }
+        ],
+        skills: [
+          { name: '複合立體切割與填補（截面積降維）', mantra: '找前後一致的缺口面算截面積，再乘以貫穿厚度！', problem: '20×12×10 cm 長方體上方中央貫穿挖 8×6 cm 凹槽（寬 12 cm），求剩餘體積。', svg: SVGS.u5_s1, trap: '硬切成左、中、右三塊長方體分別算。', solution: '正面截面積 20×10−8×6＝152 cm²；體積 152×12 ＝ <strong>1824 cm³</strong>。' },
+          { name: '邊長倍數三次方效應', mantra: '長、寬、高倍率直接相乘＝體積倍率；求「增加」記得扣 1 倍！', problem: '正方體邊長變 3 倍，體積變幾倍？若原體積 64 cm³，增加多少？', svg: SVGS.u5_s2, trap: '誤以為邊長 3 倍體積也是 3 倍或 9 倍。', solution: '3×3×3 ＝ <strong>27 倍</strong>；增加 64 × (27−1) ＝ <strong>1664 cm³</strong>。' },
+          { name: '分層切片與裝箱取整上限法', mantra: '逐層點算小積木總數（含被壓住的），再乘單顆體積！', problem: '邊長 2 cm 小正方體堆成 3×3、2×2、1×1 三層金字塔，求總體積。', svg: SVGS.u5_s3, trap: '漏數被上層擋住看不見的底層積木。', solution: '(9＋4＋1) × (2×2×2) ＝ 14 × 8 ＝ <strong>112 cm³</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '大單位換算與切割', q: '2m×1.5m×1m 泡棉全切成邊長 50cm 小正方體，最多切幾塊？', hint: '先換公分：200, 150, 100 各除以 50。', ans: '4 × 3 × 2 ＝ <strong>24 塊</strong>。' },
+          { level: 1, title: '長寬高連動縮放', q: `長方體長變 2 倍、寬變 3 倍、高變 ${F(1,2)} 倍，新體積是原體積幾倍？`, hint: '三邊倍率直接相乘。', ans: `2 × 3 × ${F(1,2)} ＝ <strong>3 倍</strong>。` },
+          { level: 2, title: '裝箱空間陷阱', q: '內尺寸 25×18×14 cm 紙箱裝邊長 6 cm 積木，最多裝幾塊？', hint: '長寬高各除以 6 無條件捨去！', ans: '4 × 3 × 2 ＝ <strong>24 塊</strong>。' },
+          { level: 2, title: '中空水泥管降維', q: '長 3m 空心水泥管，橫切面外寬 40cm、外高 30cm、壁厚 5cm，求水泥體積。', hint: '內寬 30、內高 20，先算橫切面水泥面積。', ans: '(40×30 − 30×20) × 300 ＝ <strong>180,000 cm³</strong>。' },
+          { level: 3, title: '十字貫穿挖空', q: '10cm 正方體從前後與左右中央各打通 2×2 cm 通道，剩餘體積多少？', hint: '正中央 2×2×2 重疊處不要扣兩次！', ans: '1000 − (40 ＋ 40 − 8) ＝ <strong>928 cm³</strong>。' },
+          { level: 3, title: '切塊還原體積', q: '長方體高截短 4cm 後變正方體，表面積減少 96 cm²，求原體積。', hint: '減少的 96 cm² 是四個側面，單側減少 24 cm²。', ans: '底邊長 24÷4＝6cm，原高 10cm，原體積 6×6×10 ＝ <strong>360 cm³</strong>。' }
+        ]
+      },
+      {
+        id: 6, title: '整數、小數除以整數', icon: '➗', interactiveId: 'lab_u6',
+        core: '整數除整數、小數除整數、分數和小數互換',
+        extension: '餘數小數點歸位、有限小數分母密碼、循環小數週期定位',
+        techniquesSummary: '餘數歸位與還原驗算法、特殊分母湊十速記法、週期餘數定位法',
+        goal: '掌握餘數小數點歸位驗算、有限小數分母密碼、循環小數週期定位與概數範圍反推。',
+        concepts: [
+          { title: '1. 餘數小數點歸位與有限小數密碼', body: '<p class="text-slate-700">餘數小數點對齊被除數原小數點，用<strong>除數×商＋餘數＝被除數</strong>驗算。最簡分數分母質因數<strong>只含 2 和 5</strong> 必為有限小數。</p>' },
+          { title: '2. 循環小數週期定位', body: '<p class="text-slate-700">扣掉不循環領頭位數後，用目標位數除以循環節長度看餘數定位。</p>' }
+        ],
+        skills: [
+          { name: '餘數歸位與還原驗算法', mantra: '餘數小數點對齊原被除數補 0，立刻用乘法加回驗算！', problem: '15.7 m 彩帶平分 4 段，商求到小數第一位，每段長多少？剩多少？', svg: SVGS.u6_s1, trap: '把直式底下的 1 直接寫成餘 1 公尺。', solution: '商 3.9，餘數對齊十分位為 <strong>0.1 公尺</strong>（驗算：4×3.9＋0.1＝15.7）。' },
+          { name: '特殊分母湊十速記法', mantra: '善用 4×25＝100、8×125＝1000 擴分；判有限小數務必先約分！', problem: `將 ${F(7,20)}、${F(9,8)}、${F(13,25)} 化小數，並判 ${F(6,15)} 與 ${F(7,12)} 誰是有限小數？`, svg: SVGS.u6_s2, trap: '沒先約分就把 6/15 誤判為循環小數。', solution: `0.35、1.125、0.52；${F(6,15)}＝${F(2,5)}（<strong>有限</strong>），${F(7,12)} 含質因數 3（循環）。` },
+          { name: '週期餘數定位法（循環小數）', mantra: '找出循環節長度，目標位數 ÷ 週期看餘數（整除對最後一位）！', problem: `${F(1,7)} 化小數後，小數點後第 50 位數字是多少？前 50 位總和多少？`, svg: SVGS.u6_s3, trap: '硬除到第 50 位。', solution: '循環節 142857（6位，和27）；50÷6＝8…2 → 第 50 位為 <strong>4</strong>；總和 27×8＋5 ＝ <strong>221</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '餘數小數點陷阱', q: '23.5 m 布平分 6 塊，商求到小數第一位，每塊長多少？剩多少？', hint: '驗算 6 × 3.9 ＋ 餘數 ＝ 23.5。', ans: '每塊 <strong>3.9 m</strong>，剩下 <strong>0.1 m</strong>。' },
+          { level: 1, title: '免直式快速比大小', q: `將 ${F(5,8)}、0.62、${F(16,25)}、${F(3,5)} 由大到小排列。`, hint: '16/25＝0.64、5/8＝0.625、3/5＝0.6。', ans: `<strong>${F(16,25)} ＞ ${F(5,8)} ＞ 0.62 ＞ ${F(3,5)}</strong>。` },
+          { level: 2, title: '有限小數密碼判別', q: `${F(7,16)}、${F(9,12)}、${F(11,30)}、${F(21,28)}、${F(13,40)} 哪幾個是有限小數？`, hint: '先約分，再檢查分母有沒有 2 和 5 以外的質因數。', ans: `<strong>${F(7,16)}、${F(9,12)}、${F(21,28)}、${F(13,40)}</strong>（11/30 含質因數 3）。` },
+          { level: 2, title: '位值移動和倍問題', q: '甲、乙兩數和為 46.2，甲數小數點右移一位等於乙數，求甲、乙。', hint: '乙是甲的 10 倍，共 11 份。', ans: '甲 ＝ 46.2÷11 ＝ <strong>4.2</strong>，乙 ＝ <strong>42</strong>。' },
+          { level: 3, title: '混循環小數週期定位', q: `${F(13,22)} 化小數後：(1) 第 100 位數字？(2) 前 30 位數字和？`, hint: '13÷22＝0.59090…，第 1 位 5 不循環，後面以 90 循環。', ans: '(1) (100−1)÷2＝49…1 → <strong>9</strong>；(2) 5＋14×9＋9 ＝ <strong>140</strong>。' },
+          { level: 3, title: '概數範圍反推被除數', q: '整數除以 8 的商四捨五入到小數第一位是 3.4，求原被除數。', hint: '商介於 3.35～3.45 之間，同乘以 8 夾出整數。', ans: '26.8 ≤ 被除數 ＜ 27.6，唯一整數為 <strong>27</strong>。' }
+        ]
+      },
+      {
+        id: 7, title: '生活中的大單位', icon: '🌾', interactiveId: 'lab_u7',
+        core: '公噸與公斤換算、公畝／公頃／平方公里與平方公尺換算',
+        extension: '面積100倍階梯、基準單位統一、十字道路移補與產量密度',
+        techniquesSummary: '單位階梯跳躍法、中間基準統一法、單位對齊串聯法',
+        goal: '運用進位階梯跳躍、基準單位統一與十字道路移補法，破解大單位應用題的小數點錯位陷阱。',
+        concepts: [
+          { title: '1. 重量與面積的進位階梯', body: '<p class="text-slate-700">重量相鄰差 <strong>1000 倍</strong>（t↔kg↔g）；面積相鄰差 <strong>100 倍</strong>（km²↔ha↔a↔m²）。</p>' },
+          { title: '2. 正方形邊長記憶法', body: '<p class="text-slate-700">1 a ＝ 10m×10m；1 ha ＝ 100m×100m；1 km² ＝ 1000m×1000m。</p>' }
+        ],
+        skills: [
+          { name: '單位階梯跳躍法', mantra: '先算 m²，往大單位每爬一格小數點左移 2 位！', problem: '長 250 m、寬 160 m 的農地，面積是多少公頃？', svg: SVGS.u7_s1, trap: '背錯 1 公頃等於幾個 0。', solution: '250×160＝40,000 m²，爬兩格（÷10,000）＝ <strong>4 公頃</strong>。' },
+          { name: '中間基準統一法', mantra: '公噸一律先轉公斤消小數，裝箱上限無條件捨去！', problem: '限重 5 t 橋樑，空車 2.8 t 載每箱 45 kg 貨物，最多載幾箱？', svg: SVGS.u7_s2, trap: '忘記扣空車重或把 48.8 進位成 49 箱。', solution: '可載 2.2 t＝2200 kg；2200÷45＝48…40 → 最多 <strong>48 箱</strong>。' },
+          { name: '單位對齊串聯法', mantra: '土地面積先換成與產量基準相同的單位再相乘！', problem: '0.6 ha 稻田每公畝收成 85 kg，總共收成幾公噸？', svg: SVGS.u7_s3, trap: '直接拿 0.6 × 85 忘記單位不同。', solution: '0.6 ha＝60 a；60×85＝5100 kg ＝ <strong>5.1 公噸</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '周長反推與面積轉換', q: '周長 1.2 km 的正方形公園，面積是多少 m²？合幾公頃？', hint: '1.2 km ＝ 1200 m，先除以 4 求邊長。', ans: '邊長 300m，面積 <strong>90,000 m²</strong> ＝ <strong>9 ha</strong>。' },
+          { level: 1, title: '重量大單位排序', q: '3.05 t、3500 kg、3 t 5 kg 由大到小排列，最大與最小差幾公斤？', hint: '統一換成公斤：3050、3500、3005。', ans: '<strong>3500kg ＞ 3.05t ＞ 3t 5kg</strong>；相差 <strong>495 kg</strong>。' },
+          { level: 2, title: '道路移補法', q: '邊長 200 m 正方形農地，中央開十字寬 10 m 道路，剩餘農地幾公畝？', hint: '把道路推到邊緣，剩 190×190 m 正方形。', ans: '190×190＝36,100 m² ＝ <strong>361 公畝</strong>。' },
+          { level: 2, title: '茶園收成與包裝', q: '400m×150m 茶園每公頃產 1.2 t 茶葉，裝成每包 500 g，共裝幾包？', hint: '面積 6 ha，總重 7.2 t ＝ 7200 kg，每包 0.5 kg。', ans: '7200 ÷ 0.5 ＝ <strong>14,400 包</strong>。' },
+          { level: 3, title: '邊長倍數面積效應', q: '甲正方形邊長是乙的 10 倍，乙面積 25 a，甲面積是多少 km²？', hint: '邊長 10 倍，面積變 100 倍。', ans: '25×100＝2500 a ＝ 25 ha ＝ <strong>0.25 km²</strong>。' },
+          { level: 3, title: '載重優化與趟數', q: '18.5 t 磚塊大車載 3 趟（每趟 4.2 t），剩下用限載 850 kg 小車最少跑幾趟？', hint: '剩 5.9 t ＝ 5900 kg，餘數需多跑 1 趟。', ans: '5900÷850＝6…800 → 最少 <strong>7 趟</strong>。' }
+        ]
+      },
+      {
+        id: 8, title: '比率和百分率', icon: '🏷️', interactiveId: 'lab_u8',
+        core: '比率、百分率換算、打折、加成、濃度生活應用',
+        extension: '商業利潤鏈、連續漲跌基準轉換、濃度抓不變量',
+        techniquesSummary: '基準量變換(先漲後跌)、商業利潤鏈、濃度雙軌不變量法',
+        goal: '跨越單純套公式計算，掌握基準量轉換、商業利潤鏈與濃度不變量三大資優思維。',
+        concepts: [
+          { title: '1. 商業利潤鏈與相對比例', body: '<p class="text-slate-700">加成以<strong>成本</strong>為基準、打折以<strong>定價</strong>為基準、利潤回歸<strong>成本</strong>比賺賠。先漲 20% 再跌 20% 不等於原價。</p>' },
+          { title: '2. 濃度抓不變量口訣', body: '<p class="text-slate-700"><strong>加水／蒸發水 → 糖（溶質）不變</strong>；<strong>加糖／加鹽 → 水不變</strong>。</p>' }
+        ],
+        skills: [
+          { name: '基準量變換（設 100 法）', mantra: '沒給原價直接設 100，一步步算出最後數值再和 100 比！', problem: '外套先漲 20% 再降 20%，最後售價是原價的百分之幾？便宜還是貴？', svg: SVGS.u8_s1, trap: '以為漲 20% 和跌 20% 剛好抵消。', solution: '100 × 1.2 × 0.8 ＝ 96 → 原價的 <strong>96%</strong>，<strong>便宜了 4%</strong>。' },
+          { name: '商業利潤鏈（量率對應）', mantra: '實際賺賠錢數 ÷ 對應利潤率 ＝ 成本！', problem: '餅乾照成本加三成訂價，再打八五折賣出仍賺 42 元，求成本。', svg: SVGS.u8_s2, trap: '直接拿 42 除以 30% 或 85%。', solution: '售價＝1.3×0.85＝1.105，利潤率 0.105；成本 ＝ 42÷0.105 ＝ <strong>400 元</strong>。' },
+          { name: '濃度雙軌表格法（抓不變量）', mantra: '鎖定沒變的那種物質重量，除以新佔比即得新總重！', problem: '20% 糖水 300 g 加水稀釋成 15%，需加多少克水？', svg: SVGS.u8_s3, trap: '誤以為水重不變或直接用比例硬湊。', solution: '糖重 300×20%＝60g 不變；新總重 60÷15%＝400g；加水 400−300 ＝ <strong>100 g</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '連續折數', q: '故事書先打八折再打九折，相當於打幾折？原價 500 元要付多少？', hint: '0.8 × 0.9 ＝ 0.72。', ans: '<strong>七二折</strong>；500×0.72 ＝ <strong>360 元</strong>。' },
+          { level: 1, title: '量率反推', q: '五年級男生 120 人占全年級 48%，請問女生有多少人？', hint: '先用 120 ÷ 0.48 算全體人數。', ans: '全體 250 人，女生 250−120 ＝ <strong>130 人</strong>。' },
+          { level: 2, title: '利潤判斷', q: '球鞋照成本加四成訂價，再打七折賣出，賺或賠成本的百分之幾？', hint: '設成本 100：100 × 1.4 × 0.7。', ans: '售價 98 ＜ 100，<strong>賠了成本的 2%</strong>。' },
+          { level: 2, title: '逆向不變量', q: '200 g、10% 食鹽水要變 25%，需再加入多少克食鹽？', hint: '加鹽時「水」不變（180 g），新鹽水中水占 75%。', ans: '新總重 180÷0.75＝240g，加鹽 240−200 ＝ <strong>40 g</strong>。' },
+          { level: 3, title: '方案比較', q: '文具店「買四送一」vs. 書局「打八二折」，買 10 本哪家划算？各打幾折？', hint: '買四送一＝付 4 本拿 5 本（4÷5）。', ans: '<strong>文具店划算</strong>（買四送一＝<strong>八折</strong> vs. 書局<strong>八二折</strong>）。' },
+          { level: 3, title: '雙杯混合＋蒸發', q: '200g 10% 與 300g 25% 糖水混合：(1) 混合濃度？(2) 再蒸發 100g 水後濃度？', hint: '總糖 20＋75＝95g，蒸發水時糖量不變。', ans: '(1) 95÷500 ＝ <strong>19%</strong>；(2) 95÷400 ＝ <strong>23.75%</strong>。' }
+        ]
+      },
+      {
+        id: 9, title: '容積和容量', icon: '💧', interactiveId: 'lab_u9',
+        core: '內部尺寸容積、容積與容量關係、排水法測不規則體積',
+        extension: '有蓋／無蓋壁厚差異、滿溢逆推、雙容器同高與直立插柱',
+        techniquesSummary: '有蓋／無蓋壁厚扣減法、排水法與滿溢水位計算、注水等體積轉換',
+        goal: '掌握有蓋／無蓋壁厚扣除、排水滿溢逆推與「水量不變」的空間轉換思維。',
+        concepts: [
+          { title: '1. 有蓋 vs. 無蓋壁厚與木板體積', body: '<p class="text-slate-700">無蓋：長寬扣 2 倍厚、<strong>高只扣 1 倍厚</strong>；有蓋：三邊皆扣 2 倍厚。<strong>木板體積 ＝ 外體積 − 內容積</strong>。</p>' },
+          { title: '2. 排水滿溢與水量不變', body: '<p class="text-slate-700">滿溢時：物體體積 ＝ 空位水量 ＋ 溢水量。倒水／翻轉／插柱皆用<strong>新水深 ＝ 總水量 ÷ 新底面積</strong>。</p>' }
+        ],
+        skills: [
+          { name: '有蓋／無蓋壁厚扣減法', mantra: '先圈「有蓋」或「無蓋」，三邊扣完厚度再相乘！', problem: '無蓋木盒外長 24、寬 18、高 12 cm，厚 2 cm，最多裝幾 mL 水？', svg: SVGS.u9_s1, trap: '無蓋的高也誤扣 2 倍厚。', solution: '內尺寸 20×14×10 ＝ <strong>2800 mL</strong>。' },
+          { name: '排水法與滿溢水位計算', mantra: '物體體積 ＝ 補滿上方空位的水 ＋ 溢出外面的水！', problem: '魚缸內 30×20×25 cm，水深 20 cm，放石頭後溢 600 mL，求石頭體積。', svg: SVGS.u9_s2, trap: '只把 600 mL 當成石頭體積。', solution: '空位 30×20×5＝3000，石頭 ＝ 3000＋600 ＝ <strong>3600 cm³</strong>。' },
+          { name: '注水等體積轉換（底面積分配）', mantra: '想像兩容器底部連通：共同水深 ＝ 總水量 ÷ 總底面積！', problem: '甲底 400 cm² 水深 15 cm，倒水至空乙（底 200 cm²）至同高，求水深。', svg: SVGS.u9_s3, trap: '猜測倒一半高度。', solution: '總水量 6000 ÷ (400＋200) ＝ <strong>10 cm</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '有蓋容器與木板體積', q: '有蓋正方體木箱外邊 12 cm、厚 1 cm：(1) 容積？(2) 木板體積？', hint: '內邊長 12 − 2 ＝ 10 cm。', ans: '(1) <strong>1000 cm³</strong>；(2) 1728 − 1000 ＝ <strong>728 cm³</strong>。' },
+          { level: 1, title: '多顆等大物體排水', q: '底 250 cm² 容器水深 10 cm，放 5 顆等大鐵球升至 14 cm，求單顆體積。', hint: '上升 4 cm 的水量除以 5。', ans: '250 × 4 ÷ 5 ＝ <strong>200 cm³</strong>。' },
+          { level: 2, title: '滿溢逆推原水深', q: '內 20×15×20 cm 水缸放 1800 cm³ 石頭後溢 300 mL，求原水深。', hint: '填滿空位 1500 cm³，除以底面積 300 cm² 得空位高 5 cm。', ans: '20 − 5 ＝ <strong>15 cm</strong>。' },
+          { level: 2, title: '雙容器皆有水倒同高', q: '甲底 300 深 12、乙底 200 深 2，甲倒水至乙使同高，求水深與倒出量。', hint: '總水量 3600＋400＝4000，總底 500。', ans: '水深 <strong>8 cm</strong>；倒出 200×(8−2) ＝ <strong>1200 mL</strong>。' },
+          { level: 3, title: '直立鐵柱部分浸沒', q: '底 400 高 20 容器水深 9 cm，垂直插入底 100 高 25 鐵柱，求新水深。', hint: '水剩餘底面積 ＝ 400 − 100 ＝ 300 cm²。', ans: '3600 ÷ 300 ＝ <strong>12 cm</strong>。' },
+          { level: 3, title: '密閉水箱翻轉', q: '密閉 20×10×15 cm 水箱，平放(20×10底)水深 9 cm，立起改以 10×15 為底，求新水深。', hint: '總水量 1800 cm³ 除以新底面積 150 cm²。', ans: '1800 ÷ 150 ＝ <strong>12 cm</strong>。' }
+        ]
+      },
+      {
+        id: 10, title: '柱體、錐體和球體', icon: '💎', interactiveId: 'lab_u10',
+        core: '柱體錐體分類命名、構成要素(點邊面)、球體與球心半徑',
+        extension: '底面邊數n代數規律、歐拉多面體公式(V+F-E=2)、截角與黏合',
+        techniquesSummary: '底面邊數n規律反推法、歐拉公式速檢法、展開圖跳一格／Z字找對面法',
+        goal: '掌握底面邊數 n 的代數規律、歐拉多面體防呆公式與展開圖找對面法則，駕馭截角與黏合挑戰。',
+        concepts: [
+          { title: '1. 底面邊數 n 要素公式與歐拉公式', body: '<p class="text-slate-700"><strong>n 角柱</strong>：V＝2n, E＝3n, F＝n＋2；<strong>n 角錐</strong>：V＝n＋1, E＝2n, F＝n＋1。凸多面體永遠滿足 <strong>V ＋ F − E ＝ 2</strong>。</p>' },
+          { title: '2. 展開圖對面與球體剖面', body: '<p class="text-slate-700">正方體展開圖「跳一格」與「Z 字端點」必為對面；球體任意切面必為圓形，過球心最大。</p>' }
+        ],
+        skills: [
+          { name: '底面邊數 n 規律反推法', mantra: '設底面為 n 邊形，把要素換成含 n 的式子合併反推！', problem: '同底的角柱與角錐邊數和為 35 條，是幾角柱？角錐有幾個頂點？', svg: SVGS.u10_s1, trap: '從三角、四角一個一個慢慢試。', solution: '3n＋2n＝35 → n＝7（<strong>七角柱</strong>），七角錐有 <strong>8 個頂點</strong>。' },
+          { name: '歐拉公式速檢法 (V+F-E=2)', mantra: '套用 V ＋ F − E ＝ 2，算完計數題立刻驗算防呆！', problem: '多面體有 12 個頂點、8 個面，共有幾條邊？', svg: SVGS.u10_s2, trap: '不知道是什麼形體就卡住。', solution: '12 ＋ 8 − E ＝ 2 → E ＝ <strong>18 條邊</strong>。' },
+          { name: '展開圖跳一格／Z 字找對面法', mantra: '同排隔一格互為對面，跨排找 Z 字頭尾互為對面！', problem: '2-3-1 型展開圖（上1,2；中3,4,5；下6），求 1, 2, 3 的對面。', svg: SVGS.u10_s3, trap: '在腦中硬摺容易左右搞混。', solution: '3跳一格對<strong>5</strong>；1-2-3-4 呈 Z 字故 1 對 <strong>4</strong>；剩 2 對 <strong>6</strong>。' }
+        ],
+        challenges: [
+          { level: 1, title: '要素總和反推', q: '某角柱的「頂點＋邊＋面」共 50，它是幾角柱？有幾個側面？', hint: '2n ＋ 3n ＋ (n＋2) ＝ 6n ＋ 2 ＝ 50。', ans: 'n＝8 → <strong>八角柱</strong>，有 <strong>8 個側面</strong>。' },
+          { level: 1, title: '柱體與錐體比較', q: 'A 角柱與 B 角錐皆有 24 條邊，兩者面數相差幾個？', hint: '3A＝24 → A＝8；2B＝24 → B＝12。', ans: '八角柱 10 面、十二角錐 13 面，相差 <strong>3 個面</strong>。' },
+          { level: 2, title: '骰子展開圖推理', q: '1-4-1 骰子展開（中A,B,C,D；B上E；D下F），相對和為 7。A=2, B=1, F=4，求 C, D, E。', hint: 'A對C、B對D、E對F。', ans: '<strong>C＝5、D＝6、E＝3</strong>。' },
+          { level: 2, title: '球體剖面與裝盒', q: '直徑 10 cm 球緊貼裝入正方體盒：(1) 最大剖面形狀與半徑？(2) 盒內體積？', hint: '盒內邊長 ＝ 球直徑 10 cm。', ans: '(1) <strong>圓形、半徑 5 cm</strong>；(2) <strong>1000 cm³</strong>。' },
+          { level: 3, title: '正方體截角與歐拉檢核', q: '正方體切掉 1 個角落（三角形切面），新形體有幾個頂點、邊、面？', hint: '少 1 舊點多 3 新點；多 3 邊、多 1 面。', ans: '<strong>10 頂點、15 邊、7 面</strong>（10＋7−15＝2 ✓）。' },
+          { level: 3, title: '柱體與錐體黏合', q: '同底五角柱與五角錐底面對齊黏合，新形體共有幾個頂點、邊、面？', hint: '5 點重合、5 邊重合、2 底面藏在裡面消失。', ans: '<strong>11 頂點、20 邊、11 面</strong>（11＋11−20＝2 ✓）。' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 4. 狀態管理與安全 localStorage
+    // ==========================================
+    const STORAGE_KEY = 'g5b_gifted_math_progress_v3';
+    const state = {
+      view: 'dashboard',
+      tab: 'concepts',
+      completed: {},
+      u2Bits: [0, 1, 0, 1, 1, 0],
+      u7Mode: 'area',
+      u9Lid: 'open',
+      u10Shape: 'prism'
+    };
+
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) state.completed = JSON.parse(saved) || {};
+    } catch (e) {}
+
+    function saveProgress() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed)); } catch (e) {}
+    }
+    function getUnitDoneCount(unitId) {
+      let c = 0;
+      for (let i = 0; i < 6; i++) if (state.completed['u' + unitId + '_q' + i]) c++;
+      return c;
+    }
+    function getTotalDoneCount() {
+      return Object.values(state.completed).filter(Boolean).length;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.classList.add('hidden'); }, 2000);
+    }
+
+    // ==========================================
+    // 5. 渲染側邊欄與儀表板
+    // ==========================================
+    function renderSidebar() {
+      const total = getTotalDoneCount();
+      const pct = Math.round((total / 60) * 100);
+      document.getElementById('sidebarProgressText').textContent = total + ' / 60 題 (' + pct + '%)';
+      document.getElementById('sidebarProgressBar').style.width = pct + '%';
+      document.getElementById('mobileProgressBadge').textContent = total + '/60';
+
+      let html = `
+        <button onclick="switchView('dashboard')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition ${
+          state.view === 'dashboard' ? 'bg-indigoMain text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
+        }">
+          <span>🗺️ 全冊總覽儀表板</span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${state.view === 'dashboard' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${pct}%</span>
+        </button>
+        <div class="pt-2 pb-1 px-2 text-xs font-bold text-slate-400 uppercase tracking-wider">單元探險地圖</div>`;
+
+      UNITS_DATA.forEach(function (u) {
+        const done = getUnitDoneCount(u.id);
+        const active = state.view === u.id;
+        const badgeClass = done === 6
+          ? (active ? 'bg-emerald-400 text-slate-900' : 'bg-emerald-100 text-emerald-700')
+          : (active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500');
+        html += `
+          <button onclick="switchView(${u.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left ${
+            active ? 'bg-indigoMain text-white shadow-sm' : 'text-slate-700 hover:bg-indigo-50/60'
+          }">
+            <span class="truncate pr-2">${u.icon} 單元 ${u.id}：${u.title}</span>
+            <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${badgeClass}">${done}/6</span>
+          </button>`;
+      });
+      document.getElementById('navList').innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const total = getTotalDoneCount();
+      const pct = Math.round((total / 60) * 100);
+      const cardsHtml = UNITS_DATA.map(function (u) {
+        const done = getUnitDoneCount(u.id);
+        return `
+          <div onclick="switchView(${u.id})" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-indigoMain hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigoMain">第 ${u.id} 單元</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">🧪 含專屬互動實驗室</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${done === 6 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                  ${done === 6 ? '🏆 已全破' : '進度 ' + done + '/6'}
+                </span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-800 group-hover:text-indigoMain transition mb-2">${u.icon} ${u.title}</h3>
+              <p class="text-xs text-slate-500 mb-1"><strong class="text-slate-700">課內核心：</strong>${u.core}</p>
+              <p class="text-xs text-slate-500 mb-1"><strong class="text-indigoMain">資優延伸：</strong>${u.extension}</p>
+              <p class="text-xs text-slate-500"><strong class="text-amber-600">解題神技：</strong>${u.techniquesSummary}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigoMain">
+              <span>進入單元學習</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="text-xs font-bold tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">五下資優數學探險總部</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">全冊學習進度儀表板</h2>
+              </div>
+              <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition">🗑️ 重設進度</button>
+            </div>
+            <div class="bg-paper rounded-2xl p-4 border border-slate-200/70">
+              <div class="flex justify-between items-end mb-2">
+                <span class="text-sm font-bold text-slate-700">已掌握挑戰題數</span>
+                <span class="text-xl font-extrabold text-emeraldOk">${total} <span class="text-sm text-slate-400 font-semibold">/ 60 題 (${pct}%)</span></span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigoMain to-emeraldOk transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cardsHtml}</div>
+        </div>`;
+    }
+
+    // ==========================================
+    // 6. 渲染單一單元頁面（三大分頁）
+    // ==========================================
+    function renderUnit(unitId) {
+      const u = UNITS_DATA.find(function (item) { return item.id === unitId; });
+      if (!u) return;
+      const done = getUnitDoneCount(u.id);
+      const tabs = [
+        { id: 'concepts', label: '🚀 觀念升級站＋實驗室' },
+        { id: 'skills', label: '⚡ 三大解題神技與母題' },
+        { id: 'challenges', label: '🏆 分級思維挑戰題 (' + done + '/6)' }
+      ];
+
+      let tabBody = '';
+      if (state.tab === 'concepts') {
+        tabBody = `
+          <div class="space-y-4 fade-in">
+            ${u.concepts.map(function (c) {
+              return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80">
+                <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-2.5">${c.title}</h3>
+                ${c.body}
+              </div>`;
+            }).join('')}
+            ${renderInteractiveLabHTML(u.interactiveId)}
+          </div>`;
+      } else if (state.tab === 'skills') {
+        tabBody = `
+          <div class="space-y-5 fade-in">
+            ${u.skills.map(function (s, idx) {
+              return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">神技 ${idx + 1}</span>
+                  <h3 class="text-lg font-extrabold text-slate-800">${s.name}</h3>
+                </div>
+                <div class="bg-indigo-50/70 border-l-4 border-indigoMain px-4 py-2.5 rounded-r-xl text-sm font-bold text-indigo-950 mb-4">💡 核心口訣：${s.mantra}</div>
+                <div class="mb-4">
+                  <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">經典母題</span>
+                  <p class="text-slate-800 font-medium mt-1 leading-relaxed">${s.problem}</p>
+                </div>
+                <div class="bg-paper rounded-xl p-3 border border-slate-200/70 mb-4 overflow-x-auto">${s.svg}</div>
+                <div class="flex flex-wrap gap-2.5">
+                  <button onclick="toggleBox('trap_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">😅 一般直覺卡關處</button>
+                  <button onclick="toggleBox('sol_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">✨ 資優巧解步驟</button>
+                </div>
+                <div id="trap_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-amber-950 fade-in"><strong>😅 卡關原因：</strong>${s.trap}</div>
+                <div id="sol_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-emerald-950 leading-relaxed fade-in"><strong>✨ 資優巧解：</strong><br>${s.solution}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        const levelMeta = {
+          1: { name: '第一關：觀念覺醒', color: 'bg-sky-100 text-sky-800' },
+          2: { name: '第二關：策略應用', color: 'bg-indigo-100 text-indigo-800' },
+          3: { name: '第三關：競試思維', color: 'bg-amber-100 text-amber-800' }
+        };
+        tabBody = `
+          <div class="space-y-4 fade-in">
+            ${u.challenges.map(function (ch, idx) {
+              const key = 'u' + u.id + '_q' + idx;
+              const isDone = !!state.completed[key];
+              const lm = levelMeta[ch.level];
+              return `<div class="bg-white rounded-2xl p-5 border-2 transition ${isDone ? 'border-emeraldOk/60 bg-emerald-50/10' : 'border-slate-200/80'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${lm.color}">${lm.name}</span>
+                    <span class="text-sm font-extrabold text-slate-800">第 ${idx + 1} 題：${ch.title}</span>
+                  </div>
+                  <button onclick="toggleComplete('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    isDone ? 'bg-emeraldOk text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                  }">${isDone ? '✅ 已學會' : '⬜ 標記已學會'}</button>
+                </div>
+                <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-4">${ch.q}</p>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="toggleBox('hint_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">💡 查看思路提示</button>
+                  <button onclick="toggleBox('ans_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigoMain border border-indigo-200 hover:bg-indigo-100 transition">📖 核對解答與詳解</button>
+                </div>
+                <div id="hint_${key}" class="hidden mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 fade-in"><strong>💡 思路提示：</strong>${ch.hint}</div>
+                <div id="ans_${key}" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed fade-in"><strong>📖 解答與詳解：</strong><br>${ch.ans}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="fade-in space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigoMain">第 ${u.id} 單元</span>
+              <button onclick="switchView('dashboard')" class="text-xs font-bold text-slate-500 hover:text-indigoMain">← 返回總覽儀表板</button>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${u.icon} ${u.title}</h2>
+            <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-indigoMain">學習目標：</strong>${u.goal}</p>
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              ${tabs.map(function (t) {
+                return `<button onclick="switchTab('${t.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                  state.tab === t.id ? 'bg-indigoMain text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigoMain'
+                }">${t.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          ${tabBody}
+        </div>`;
+
+      if (state.tab === 'concepts' && u.interactiveId) {
+        initInteractiveLab(u.interactiveId);
+      }
+    }
+
+    // ==========================================
+    // 7. 十大互動數學實驗室介面（單元 1～10）
+    // ==========================================
+    function renderInteractiveLabHTML(labId) {
+      const boxCls = 'bg-gradient-to-br from-indigo-50 to-emerald-50/50 rounded-2xl p-5 sm:p-6 border border-indigo-200';
+
+      if (labId === 'lab_u1') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：分數乘法面積網格＆餘量連乘模擬器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">調整兩個真分數 a/b 與 c/d，即時繪製重疊網格、約分結果，並同步演算「先用掉 a/b、再用掉剩下的 c/d」的最終剩餘比例！</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 text-xs">
+            <label><span class="font-bold text-indigoMain">分子 a</span><input id="u1A" type="number" min="1" max="10" value="2" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-indigoMain">分母 b (2~10)</span><input id="u1B" type="number" min="2" max="10" value="3" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-amber-700">分子 c</span><input id="u1C" type="number" min="1" max="10" value="3" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-amber-700">分母 d (2~10)</span><input id="u1D" type="number" min="2" max="10" value="5" oninput="runLabU1()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm"/></label>
+          </div>
+          <div id="u1Result"></div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u2') {
+        const pvOpts = [
+          { l: '千位 (10³)', e: 3 }, { l: '百位 (10²)', e: 2 }, { l: '十位 (10¹)', e: 1 },
+          { l: '個位 (10⁰)', e: 0 }, { l: '十分位 (10⁻¹)', e: -1 }, { l: '百分位 (10⁻²)', e: -2 }, { l: '千分位 (10⁻³)', e: -3 }
+        ];
+        const optHtml = function (def) {
+          return pvOpts.map(function (p) { return '<option value="' + p.e + '"' + (p.e === def ? ' selected' : '') + '>' + p.l + '</option>'; }).join('');
+        };
+        return `<div class="${boxCls} space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-indigoMain">🧪 互動實驗室：6-Bit 二進位權重開關＆位值跨距倍數器</h3>
+                <p class="text-xs text-slate-600">點擊 32~1 開關或輸入十進位數（0~63），即時雙向轉換！</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-slate-600">十進位：</span>
+                <input id="u2DecInput" type="number" min="0" max="63" value="22" oninput="setU2FromDec(this.value)" class="w-20 px-2 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+              </div>
+            </div>
+            <div id="u2Switches" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3"></div>
+            <div id="u2Result" class="bg-white rounded-xl p-3.5 border border-indigo-100 text-sm space-y-1"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">📏 十進位位值跨距倍數器</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-indigoMain">左邊位值</span><select id="u2Pv1" onchange="runLabU2Span()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm">${optHtml(3)}</select></label>
+              <label><span class="font-bold text-amber-700">右邊位值</span><select id="u2Pv2" onchange="runLabU2Span()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm">${optHtml(-3)}</select></label>
+            </div>
+            <div id="u2SpanRes" class="text-sm"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u3') {
+        return `<div class="${boxCls} space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain">🧪 互動實驗室：移點平衡天平＆近似值面積誤差模擬器</h3>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">A. 移點平衡天平（驗證積不變原則）</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">因數 A</span><input id="u3A" type="number" step="any" value="4.8" oninput="runLabU3()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">因數 B</span><input id="u3B" type="number" step="any" value="3.3" oninput="runLabU3()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label class="col-span-2 sm:col-span-1"><span class="font-bold text-indigoMain">移點格數 (<span id="u3ShiftLbl">+1</span>)</span><input id="u3Shift" type="range" min="-3" max="3" value="1" oninput="runLabU3()" class="mt-2 w-full accent-indigoMain"/></label>
+            </div>
+            <div id="u3BalRes" class="text-sm"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">B. 近似值面積誤差模擬（四捨五入到個位）</h4>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">估算長 (m)</span><input id="u3L" type="number" min="2" max="50" value="8" oninput="runLabU3()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">估算寬 (m)</span><input id="u3W" type="number" min="2" max="50" value="5" oninput="runLabU3()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u3ErrRes"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u4') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：時鐘雙針夾角＆扇形比例 SVG 模擬器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入任意幾點幾分，即時畫出時鐘與夾角扇形，並約分為最簡幾分之幾圓！</p>
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <input id="u4H" type="number" min="1" max="12" value="3" oninput="runLabU4()" class="w-20 px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+            <span class="font-bold">點</span>
+            <input id="u4M" type="number" min="0" max="59" value="20" oninput="runLabU4()" class="w-20 px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+            <span class="font-bold">分</span>
+          </div>
+          <div id="u4Result"></div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u5') {
+        return `<div class="${boxCls} space-y-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：裝箱取整模擬器＆正方體三次方縮放實驗</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">A. 對比「正確逐邊取整」與「錯誤大體積÷小體積」的差異與空間浪費率！</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">箱內長 (cm)</span><input id="u5L" type="number" min="1" value="25" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">箱內寬 (cm)</span><input id="u5W" type="number" min="1" value="18" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">箱內高 (cm)</span><input id="u5H" type="number" min="1" value="14" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">積木邊長 (cm)</span><input id="u5S" type="number" min="1" value="6" oninput="runLabU5()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            </div>
+            <div id="u5Result"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">B. 正方體三次方縮放實驗</h4>
+            <div class="flex items-center gap-3 mb-3">
+              <span class="text-xs font-bold text-slate-600">邊長放大倍率 k：</span>
+              <input id="u5Scale" type="range" min="1" max="5" value="3" oninput="runLabU5()" class="flex-1 accent-indigoMain"/>
+              <span id="u5ScaleLbl" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigoMain text-xs font-extrabold">3 倍</span>
+            </div>
+            <div id="u5ScaleRes" class="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u6') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：有限／循環小數判別＆第 n 位週期定位器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">自動約分、判別有限或循環小數、標出循環節，並算出第 n 位數字與前 n 位數字總和！</p>
+          <div class="grid grid-cols-3 gap-3 mb-4 text-xs">
+            <label><span class="font-bold text-slate-600">分子 a (1~50)</span><input id="u6A" type="number" min="1" max="50" value="1" oninput="runLabU6()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-slate-600">分母 b (1~50)</span><input id="u6B" type="number" min="1" max="50" value="7" oninput="runLabU6()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            <label><span class="font-bold text-amber-700">目標位數 n (1~500)</span><input id="u6N" type="number" min="1" max="500" value="50" oninput="runLabU6()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-bold text-sm"/></label>
+          </div>
+          <div id="u6Result"></div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u7') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：重量＆面積大單位階梯跳躍換算器</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mb-3">切換面積或重量階梯，即時觀察所有階層的換算結果與小數點移動位數！</p>
+          <div class="flex gap-2 mb-3">
+            <button id="u7BtnArea" onclick="setU7Mode('area')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">面積階梯 (×100)</button>
+            <button id="u7BtnWeight" onclick="setU7Mode('weight')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">重量階梯 (×1000)</button>
+          </div>
+          <div class="flex flex-wrap gap-3 mb-4">
+            <input id="u7Val" type="number" step="any" value="4" oninput="runLabU7()" class="w-36 px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-sm"/>
+            <select id="u7Unit" onchange="runLabU7()" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-sm"></select>
+          </div>
+          <div id="u7Result" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u8') {
+        return `<div class="${boxCls} space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain">🧪 互動實驗室：商業利潤鏈＆濃度變化模擬器</h3>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">A. 商業利潤鏈</h4>
+            <div class="grid grid-cols-3 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">成本 (元)</span><input id="u8Cost" type="number" min="1" value="400" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">加成 (%)</span><input id="u8Markup" type="number" min="0" value="30" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">打幾折 (85=八五折)</span><input id="u8Disc" type="number" min="1" max="100" value="85" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u8ProfitRes" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">B. 糖水濃度不變量</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">原糖水 (g)</span><input id="u8Sol" type="number" min="1" value="300" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">原濃度 (%)</span><input id="u8Pct" type="number" min="0" max="100" value="20" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">操作</span><select id="u8Op" onchange="runLabU8()" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-sm bg-white"><option value="water">加水稀釋</option><option value="sugar">加糖變濃</option><option value="evap">蒸發水分</option></select></label>
+              <label><span class="font-bold text-slate-600">變化量 (g)</span><input id="u8Add" type="number" min="0" value="100" oninput="runLabU8()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u8ConcRes" class="text-sm"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u9') {
+        return `<div class="${boxCls} space-y-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：壁厚容積計算器＆水缸排水滿溢 SVG 模擬器</h3>
+            <div class="flex gap-2 my-3">
+              <button id="u9BtnOpen" onclick="setU9Lid('open')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">無蓋容器（高扣1倍厚）</button>
+              <button id="u9BtnClosed" onclick="setU9Lid('closed')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">有蓋容器（高扣2倍厚）</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">外長 (cm)</span><input id="u9L" type="number" min="1" value="24" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">外寬 (cm)</span><input id="u9W" type="number" min="1" value="18" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">外高 (cm)</span><input id="u9H" type="number" min="1" value="12" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+              <label><span class="font-bold text-slate-600">壁厚 (cm)</span><input id="u9T" type="number" min="0" step="0.5" value="2" oninput="runLabU9()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-sm"/></label>
+            </div>
+            <div id="u9Result"></div>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-indigo-100">
+            <h4 class="text-sm font-extrabold text-slate-800 mb-2">💧 水缸排水與滿溢模擬（內底面積 600 cm²、內高 25 cm）</h4>
+            <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+              <label><span class="font-bold text-slate-600">原本水深 (0~25 cm)</span><input id="u9WaterH" type="number" min="0" max="25" value="20" oninput="runLabU9Drain()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-sm"/></label>
+              <label><span class="font-bold text-indigoMain">投入石頭體積 (cm³)</span><input id="u9StoneV" type="number" min="0" max="15000" step="100" value="3600" oninput="runLabU9Drain()" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-indigo-200 font-bold text-sm"/></label>
+            </div>
+            <div id="u9DrainRes"></div>
+          </div>
+        </div>`;
+      }
+
+      if (labId === 'lab_u10') {
+        return `<div class="${boxCls}">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室：n 角柱／錐要素＆歐拉公式截角驗證器</h3>
+          <div class="flex flex-wrap items-center gap-2 my-3">
+            <button id="u10BtnPrism" onclick="setU10Shape('prism')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">n 角柱</button>
+            <button id="u10BtnPyramid" onclick="setU10Shape('pyramid')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition">n 角錐</button>
+            <div class="flex items-center gap-2 flex-1 min-w-[160px] pl-2">
+              <input id="u10N" type="range" min="3" max="12" value="5" oninput="runLabU10()" class="flex-1 accent-indigoMain"/>
+              <span id="u10NLbl" class="px-3 py-1 rounded-xl bg-white border border-indigo-200 text-xs font-extrabold text-indigoMain">n ＝ 5</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 mb-4 bg-white/80 p-2.5 rounded-xl border border-indigo-100">
+            <span class="text-xs font-bold text-amber-800">✂️ 截角數 k（切掉幾個頂點）：</span>
+            <input id="u10K" type="range" min="0" max="8" value="0" oninput="runLabU10()" class="flex-1 accent-amber-500"/>
+            <span id="u10KLbl" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">k ＝ 0</span>
+          </div>
+          <div id="u10Result"></div>
+        </div>`;
+      }
+
+      return '';
+    }
+
+    function initInteractiveLab(labId) {
+      if (labId === 'lab_u1') runLabU1();
+      if (labId === 'lab_u2') { renderLabU2(); runLabU2Span(); }
+      if (labId === 'lab_u3') runLabU3();
+      if (labId === 'lab_u4') runLabU4();
+      if (labId === 'lab_u5') runLabU5();
+      if (labId === 'lab_u6') runLabU6();
+      if (labId === 'lab_u7') setU7Mode(state.u7Mode);
+      if (labId === 'lab_u8') runLabU8();
+      if (labId === 'lab_u9') { setU9Lid(state.u9Lid); runLabU9Drain(); }
+      if (labId === 'lab_u10') setU10Shape(state.u10Shape);
+    }
+
+    // ==========================================
+    // 8. 十大互動實驗室演算邏輯
+    // ==========================================
+    // 實驗 1：分數面積網格與餘量連乘
+    function runLabU1() {
+      const elB = document.getElementById('u1B');
+      if (!elB) return;
+      const b = Math.min(10, Math.max(2, parseInt(elB.value, 10) || 3));
+      const d = Math.min(10, Math.max(2, parseInt(document.getElementById('u1D').value, 10) || 5));
+      const a = Math.min(b, Math.max(1, parseInt(document.getElementById('u1A').value, 10) || 2));
+      const c = Math.min(d, Math.max(1, parseInt(document.getElementById('u1C').value, 10) || 3));
+      const pN = a * c, pD = b * d, g = gcd(pN, pD);
+      const rN = (b - a) * (d - c), rD = b * d, rg = gcd(rN, rD);
+      const cw = 200 / b, ch = 110 / d;
+      let cells = '';
+      for (let i = 0; i < b; i++) {
+        for (let j = 0; j < d; j++) {
+          const fill = (i < a && j < c) ? '#4F46E5' : (i < a ? '#C7D2FE' : (j < c ? '#FDE68A' : '#F8FAFC'));
+          cells += `<rect x="${(10 + i * cw).toFixed(1)}" y="${(10 + j * ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${fill}" stroke="#94A3B8" stroke-width="0.8"/>`;
+        }
+      }
+      document.getElementById('u1Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <svg viewBox="0 0 220 130" class="w-full max-w-[220px] mx-auto">${cells}<rect x="10" y="10" width="200" height="110" fill="none" stroke="#1E293B" stroke-width="2"/></svg>
+          <div class="space-y-2 text-sm">
+            <p><strong>分數乘法重疊：</strong>${F(a,b)} × ${F(c,d)} ＝ ${F(pN,pD)} ＝ <span class="text-emeraldOk font-extrabold text-base">${F(pN / g, pD / g)}</span></p>
+            <p class="pt-2 border-t border-slate-100 text-xs sm:text-sm"><strong>餘量連乘模擬：</strong>先用掉 ${F(a,b)}，再用掉剩下的 ${F(c,d)}，最終剩下：${F(b - a, b)} × ${F(d - c, d)} ＝ <span class="text-indigoMain font-extrabold">${rN === 0 ? '0' : F(rN / rg, rD / rg)}</span></p>
+          </div>
+        </div>`;
+    }
+
+    // 實驗 2：6-Bit 二進位開關與位值跨距倍數器
+    const U2_W = [32, 16, 8, 4, 2, 1];
+    function toggleU2Bit(i) { state.u2Bits[i] = state.u2Bits[i] ? 0 : 1; renderLabU2(false); }
+    function setU2FromDec(val) {
+      let n = Math.min(63, Math.max(0, parseInt(val, 10) || 0));
+      state.u2Bits = U2_W.map(function (w) { if (n >= w) { n -= w; return 1; } return 0; });
+      renderLabU2(true);
+    }
+    function renderLabU2(skipSync) {
+      const sw = document.getElementById('u2Switches');
+      if (!sw) return;
+      sw.innerHTML = U2_W.map(function (w, i) {
+        return `<button onclick="toggleU2Bit(${i})" class="p-2.5 rounded-xl border-2 transition flex flex-col items-center ${
+          state.u2Bits[i] ? 'bg-indigoMain text-white border-indigoMain' : 'bg-white text-slate-400 border-slate-200'
+        }"><span class="text-[11px] font-bold">權重 ${w}</span><span class="text-xl font-extrabold">${state.u2Bits[i]}</span></button>`;
+      }).join('');
+      const total = state.u2Bits.reduce(function (s, b, i) { return s + b * U2_W[i]; }, 0);
+      const decIn = document.getElementById('u2DecInput');
+      if (!skipSync && decIn) decIn.value = total;
+      const expr = state.u2Bits.map(function (b, i) { return b + '×' + U2_W[i]; }).join(' ＋ ');
+      document.getElementById('u2Result').innerHTML = `<p><strong>二進位：</strong><span class="font-mono font-extrabold text-indigoMain">${state.u2Bits.join('')}</span>　｜　<strong>十進位：</strong><span class="text-base font-extrabold text-emeraldOk">${total}</span></p><p class="text-xs text-slate-600">展開式：${expr}</p>`;
+    }
+    function runLabU2Span() {
+      const el1 = document.getElementById('u2Pv1');
+      if (!el1) return;
+      const e1 = parseInt(el1.value, 10);
+      const e2 = parseInt(document.getElementById('u2Pv2').value, 10);
+      const diff = e1 - e2;
+      const res = document.getElementById('u2SpanRes');
+      if (diff === 0) {
+        res.innerHTML = '<div class="p-2.5 rounded-lg bg-slate-50 border font-bold">兩者為相同位值，相差 0 格（1 倍）。</div>';
+      } else if (diff > 0) {
+        res.innerHTML = `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-emerald-900">從右往左跨越 <span class="text-indigoMain">${diff} 格</span> → 左邊是右邊的 <span class="text-emeraldOk">10<sup>${diff}</sup> ＝ ${Math.pow(10, diff).toLocaleString()} 倍</span></div>`;
+      } else {
+        const k = -diff;
+        res.innerHTML = `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 font-bold text-amber-900">往右跨越 <span class="text-indigoMain">${k} 格</span> → 左邊是右邊的 ${F(1, Math.pow(10, k).toLocaleString())} 倍</div>`;
+      }
+    }
+
+    // 實驗 3：移點平衡天平與近似值面積誤差
+    function runLabU3() {
+      const elA = document.getElementById('u3A');
+      if (!elA) return;
+      const a = parseFloat(elA.value) || 0;
+      const b = parseFloat(document.getElementById('u3B').value) || 0;
+      const k = parseInt(document.getElementById('u3Shift').value, 10) || 0;
+      document.getElementById('u3ShiftLbl').textContent = k > 0 ? '+' + k : '' + k;
+      const na = +(a * Math.pow(10, k)).toPrecision(10);
+      const nb = +(b * Math.pow(10, -k)).toPrecision(10);
+      const p = +(a * b).toPrecision(10);
+      document.getElementById('u3BalRes').innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-3 font-bold">${na} × ${nb} ＝ <span class="text-emeraldOk">${p}</span>（乘積完全不變！）</div>`;
+
+      const L = Math.max(2, parseInt(document.getElementById('u3L').value, 10) || 8);
+      const W = Math.max(2, parseInt(document.getElementById('u3W').value, 10) || 5);
+      const est = L * W, minA = +((L - 0.5) * (W - 0.5)).toFixed(2), over = +(est - minA).toFixed(2);
+      const rw = (160 * (L - 0.5) / L).toFixed(1), rh = (84 * (W - 0.5) / W).toFixed(1);
+      document.getElementById('u3ErrRes').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs sm:text-sm">
+          <svg viewBox="0 0 200 105" class="w-full max-w-[190px] mx-auto">
+            <rect x="20" y="10" width="160" height="84" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,2"/>
+            <rect x="20" y="${(94 - rh).toFixed(1)}" width="${rw}" height="${rh}" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+            <text x="100" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">最小 ${minA}</text>
+          </svg>
+          <div class="space-y-1"><p>估算面積：<strong>${est} m²</strong></p><p>最小實際：<strong>${minA} m²</strong></p><p>最大高估：<strong class="text-rose-600">+${over} m²</strong></p></div>
+        </div>`;
+    }
+
+    // 實驗 4：時鐘雙針夾角與扇形比例
+    function runLabU4() {
+      const elH = document.getElementById('u4H');
+      if (!elH) return;
+      const h = Math.min(12, Math.max(1, parseInt(elH.value, 10) || 3));
+      const m = Math.min(59, Math.max(0, parseInt(document.getElementById('u4M').value, 10) || 0));
+      const hDeg = (h % 12) * 30 + m * 0.5, mDeg = m * 6;
+      let diff = Math.abs(mDeg - hDeg); if (diff > 180) diff = 360 - diff;
+      const g = gcd(diff * 2, 720), fn = (diff * 2) / g, fd = 720 / g;
+      const hR = hDeg * Math.PI / 180, mR = mDeg * Math.PI / 180;
+      const hx = (60 + 26 * Math.sin(hR)).toFixed(1), hy = (60 - 26 * Math.cos(hR)).toFixed(1);
+      const mx = (60 + 38 * Math.sin(mR)).toFixed(1), my = (60 - 38 * Math.cos(mR)).toFixed(1);
+      let startDeg = hDeg, endDeg = mDeg;
+      if (((endDeg - startDeg + 360) % 360) > 180) { startDeg = mDeg; endDeg = hDeg; }
+      const sR = startDeg * Math.PI / 180, eR = endDeg * Math.PI / 180;
+      const sx = (60 + 34 * Math.sin(sR)).toFixed(1), sy = (60 - 34 * Math.cos(sR)).toFixed(1);
+      const ex = (60 + 34 * Math.sin(eR)).toFixed(1), ey = (60 - 34 * Math.cos(eR)).toFixed(1);
+      const wedge = diff > 0 ? `<path d="M60,60 L${sx},${sy} A34,34 0 0,1 ${ex},${ey} Z" fill="#FDE68A" fill-opacity="0.8"/>` : '';
+      document.getElementById('u4Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 flex flex-wrap items-center gap-5">
+          <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0">
+            <circle cx="60" cy="60" r="50" fill="#FDFBF7" stroke="#4F46E5" stroke-width="3"/>
+            ${wedge}
+            <line x1="60" y1="60" x2="${hx}" y2="${hy}" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+            <line x1="60" y1="60" x2="${mx}" y2="${my}" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="60" cy="60" r="3.5" fill="#1E293B"/>
+          </svg>
+          <div class="space-y-1 text-sm">
+            <p>分針：<strong>${mDeg}°</strong>　｜　時針：<strong>${hDeg}°</strong></p>
+            <p class="text-base font-extrabold text-emeraldOk">較小夾角 ＝ ${diff}°</p>
+            <p class="font-bold text-indigoMain">扇形比例：${diff === 0 ? '0 圓' : F(fn, fd) + ' 圓'}</p>
+          </div>
+        </div>`;
+    }
+
+    // 實驗 5：裝箱取整與三次方縮放
+    function runLabU5() {
+      const elL = document.getElementById('u5L');
+      if (!elL) return;
+      const L = Math.max(1, parseFloat(elL.value) || 25);
+      const W = Math.max(1, parseFloat(document.getElementById('u5W').value) || 18);
+      const H = Math.max(1, parseFloat(document.getElementById('u5H').value) || 14);
+      const S = Math.max(1, parseFloat(document.getElementById('u5S').value) || 6);
+      const boxV = L * W * H, cV = S * S * S;
+      const wrong = Math.floor(boxV / cV);
+      const nL = Math.floor(L / S), nW = Math.floor(W / S), nH = Math.floor(H / S), right = nL * nW * nH;
+      const waste = +((1 - right * cV / boxV) * 100).toFixed(1);
+      document.getElementById('u5Result').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><div class="text-xs font-bold">❌ 錯誤總體積除法</div><div class="text-lg font-extrabold">${wrong} 塊</div></div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><div class="text-xs font-bold">✅ 正確逐邊取整 (${nL}×${nW}×${nH})</div><div class="text-lg font-extrabold">${right} 塊（剩餘空間 ${waste}%）</div></div>
+        </div>`;
+
+      const sc = parseInt(document.getElementById('u5Scale').value, 10) || 3;
+      document.getElementById('u5ScaleLbl').textContent = sc + ' 倍';
+      document.getElementById('u5ScaleRes').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">邊長倍率 (k)</div><div class="text-lg font-extrabold text-indigoMain">${sc} 倍</div></div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs text-amber-700">表面積倍率 (k²)</div><div class="text-lg font-extrabold text-amber-700">${sc * sc} 倍</div></div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700">體積倍率 (k³)</div><div class="text-lg font-extrabold text-emeraldOk">${sc * sc * sc} 倍</div></div>`;
+    }
+
+    // 實驗 6：有限／循環小數與第 n 位週期定位
+    function runLabU6() {
+      const elA = document.getElementById('u6A');
+      if (!elA) return;
+      const a = Math.min(50, Math.max(1, parseInt(elA.value, 10) || 1));
+      const b = Math.min(50, Math.max(1, parseInt(document.getElementById('u6B').value, 10) || 7));
+      const n = Math.min(500, Math.max(1, parseInt(document.getElementById('u6N').value, 10) || 50));
+      const g = gcd(a, b), na = a / g, nb = b / g;
+      let t = nb, pf = [];
+      for (let p = 2; p * p <= t; p++) { while (t % p === 0) { pf.push(p); t /= p; } }
+      if (t > 1) pf.push(t);
+      const isFin = pf.every(function (p) { return p === 2 || p === 5; });
+
+      const intP = Math.floor(na / nb);
+      let rem = na % nb, digs = [], seen = {};
+      while (rem !== 0 && seen[rem] === undefined) {
+        seen[rem] = digs.length;
+        rem *= 10;
+        digs.push(Math.floor(rem / nb));
+        rem %= nb;
+      }
+
+      let decStr = '', nth = 0, sumN = 0;
+      if (rem === 0) {
+        decStr = intP + '.' + (digs.length ? digs.join('') : '0');
+        nth = n <= digs.length ? digs[n - 1] : 0;
+        for (let i = 0; i < Math.min(n, digs.length); i++) sumN += digs[i];
+      } else {
+        const idx = seen[rem], pre = digs.slice(0, idx), cyc = digs.slice(idx);
+        decStr = intP + '.' + pre.join('') + '<span class="px-1 rounded bg-amber-100 text-amber-800 underline">' + cyc.join('') + '</span>…（循環節 ' + cyc.length + ' 位）';
+        nth = n <= pre.length ? pre[n - 1] : cyc[(n - pre.length - 1) % cyc.length];
+        if (n <= pre.length) {
+          for (let i = 0; i < n; i++) sumN += pre[i];
+        } else {
+          const preSum = pre.reduce(function (s, x) { return s + x; }, 0);
+          const cycSum = cyc.reduce(function (s, x) { return s + x; }, 0);
+          const remLen = n - pre.length;
+          const full = Math.floor(remLen / cyc.length), tail = remLen % cyc.length;
+          let tailSum = 0;
+          for (let i = 0; i < tail; i++) tailSum += cyc[i];
+          sumN = preSum + full * cycSum + tailSum;
+        }
+      }
+      document.getElementById('u6Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 space-y-1.5 text-sm">
+          <p>最簡分數：${F(na,nb)}　｜　判別：<strong class="${isFin ? 'text-emeraldOk' : 'text-amber-700'}">${isFin ? '有限小數' : '循環小數'}</strong></p>
+          <p>展開：<span class="font-mono font-bold text-indigoMain">${decStr}</span></p>
+          <p>第 <strong>${n}</strong> 位數字 ＝ <span class="text-lg font-extrabold text-emeraldOk">${nth}</span>　｜　前 <strong>${n}</strong> 位數字總和 ＝ <span class="text-lg font-extrabold text-indigoMain">${sumN}</span></p>
+        </div>`;
+    }
+
+    // 實驗 7：大單位階梯跳躍換算器
+    const U7_CONF = {
+      area: [{ l: '平方公里 (km²)', e: 6 }, { l: '公頃 (ha)', e: 4 }, { l: '公畝 (a)', e: 2 }, { l: '平方公尺 (m²)', e: 0 }],
+      weight: [{ l: '公噸 (t)', e: 6 }, { l: '公斤 (kg)', e: 3 }, { l: '公克 (g)', e: 0 }]
+    };
+    function setU7Mode(mode) {
+      state.u7Mode = mode;
+      const bA = document.getElementById('u7BtnArea'), bW = document.getElementById('u7BtnWeight');
+      if (bA && bW) {
+        bA.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (mode === 'area' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+        bW.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (mode === 'weight' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+      }
+      const sel = document.getElementById('u7Unit');
+      if (sel) {
+        sel.innerHTML = U7_CONF[mode].map(function (u, i) { return '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + u.l + '</option>'; }).join('');
+      }
+      runLabU7();
+    }
+    function runLabU7() {
+      const elVal = document.getElementById('u7Val');
+      if (!elVal) return;
+      const list = U7_CONF[state.u7Mode];
+      const val = parseFloat(elVal.value) || 0;
+      const idx = parseInt(document.getElementById('u7Unit').value, 10) || 0;
+      const baseE = list[idx].e;
+      document.getElementById('u7Result').innerHTML = list.map(function (u, i) {
+        const sh = baseE - u.e;
+        const cv = +(val * Math.pow(10, sh)).toPrecision(10);
+        return `<div class="bg-white p-3 rounded-xl border-2 ${i === idx ? 'border-indigoMain' : 'border-slate-200'}">
+          <div class="text-xs font-bold text-slate-500">${u.l}</div>
+          <div class="text-base font-extrabold text-indigoMain mt-1 break-all">${cv.toLocaleString()}</div>
+          <div class="text-[11px] text-amber-700">${sh === 0 ? '基準單位' : (sh > 0 ? '小數點右移 ' + sh + ' 位' : '小數點左移 ' + (-sh) + ' 位')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // 實驗 8：商業利潤鏈與濃度模擬
+    function runLabU8() {
+      const elCost = document.getElementById('u8Cost');
+      if (!elCost) return;
+      const cost = Math.max(1, parseFloat(elCost.value) || 400);
+      const mk = Math.max(0, parseFloat(document.getElementById('u8Markup').value) || 0);
+      const dc = Math.min(100, Math.max(1, parseFloat(document.getElementById('u8Disc').value) || 100));
+      const listP = +(cost * (1 + mk / 100)).toFixed(1), sellP = +(listP * dc / 100).toFixed(1);
+      const diff = +(sellP - cost).toFixed(1), rate = +((diff / cost) * 100).toFixed(1);
+      document.getElementById('u8ProfitRes').innerHTML = `
+        <div class="p-2 rounded-lg bg-slate-50 border"><div>定價</div><div class="font-extrabold text-indigoMain text-sm">${listP}元</div></div>
+        <div class="p-2 rounded-lg bg-slate-50 border"><div>售價</div><div class="font-extrabold text-slate-800 text-sm">${sellP}元</div></div>
+        <div class="p-2 rounded-lg ${diff >= 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'} border"><div>賺賠</div><div class="font-extrabold text-sm">${diff >= 0 ? '賺 ' + diff : '賠 ' + Math.abs(diff)}元</div></div>
+        <div class="p-2 rounded-lg ${diff >= 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'} border"><div>利潤率</div><div class="font-extrabold text-sm">${rate}%</div></div>`;
+
+      const sol = Math.max(1, parseFloat(document.getElementById('u8Sol').value) || 300);
+      const pct = Math.min(100, Math.max(0, parseFloat(document.getElementById('u8Pct').value) || 20));
+      const op = document.getElementById('u8Op').value || 'water';
+      const add = Math.max(0, parseFloat(document.getElementById('u8Add').value) || 0);
+      const sug = +(sol * pct / 100).toFixed(2), wat = +(sol - sug).toFixed(2);
+      if (op === 'evap' && add >= wat) {
+        document.getElementById('u8ConcRes').innerHTML = `<div class="p-2.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">⚠️ 蒸發水量不可超過原本的水重（${wat}g）！</div>`;
+        return;
+      }
+      const nSug = op === 'sugar' ? +(sug + add).toFixed(2) : sug;
+      const nTot = op === 'evap' ? +(sol - add).toFixed(2) : +(sol + add).toFixed(2);
+      const nPct = +((nSug / nTot) * 100).toFixed(2);
+      const invTxt = op === 'sugar' ? '水重不變 (' + wat + 'g)' : '糖重不變 (' + sug + 'g)';
+      document.getElementById('u8ConcRes').innerHTML = `<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 font-bold">🔑 ${invTxt} ｜ 新總重 ${nTot}g → 新濃度 ＝ <span class="text-emeraldOk text-base">${nPct}%</span></div>`;
+    }
+
+    // 實驗 9：壁厚容積與排水滿溢
+    function setU9Lid(mode) {
+      state.u9Lid = mode;
+      const b1 = document.getElementById('u9BtnOpen'), b2 = document.getElementById('u9BtnClosed');
+      if (b1 && b2) {
+        b1.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (mode === 'open' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+        b2.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (mode === 'closed' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+      }
+      runLabU9();
+    }
+    function runLabU9() {
+      const elL = document.getElementById('u9L');
+      if (!elL) return;
+      const L = parseFloat(elL.value) || 0;
+      const W = parseFloat(document.getElementById('u9W').value) || 0;
+      const H = parseFloat(document.getElementById('u9H').value) || 0;
+      const T = parseFloat(document.getElementById('u9T').value) || 0;
+      const inL = +(L - 2 * T).toFixed(2), inW = +(W - 2 * T).toFixed(2);
+      const inH = +(state.u9Lid === 'open' ? H - T : H - 2 * T).toFixed(2);
+      const res = document.getElementById('u9Result');
+      if (inL <= 0 || inW <= 0 || inH <= 0) {
+        res.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">⚠️ 壁厚過厚或尺寸無效，請重新輸入！</div>';
+        return;
+      }
+      const extV = +(L * W * H).toFixed(2), inV = +(inL * inW * inH).toFixed(2), woodV = +(extV - inV).toFixed(2);
+      res.innerHTML = `<div class="bg-white rounded-xl p-4 border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-sm">
+        <div class="p-2.5 rounded-lg bg-slate-50 border"><div class="text-xs text-slate-500">內部尺寸</div><div class="font-extrabold text-indigoMain">${inL}×${inW}×${inH}</div></div>
+        <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200"><div class="text-xs text-emerald-700">容積 / 容量</div><div class="font-extrabold text-emeraldOk">${inV.toLocaleString()} mL (${+(inV / 1000).toFixed(3)}L)</div></div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200"><div class="text-xs text-amber-700">木板本體積</div><div class="font-extrabold text-amber-700">${woodV.toLocaleString()} cm³</div></div>
+      </div>`;
+    }
+    function runLabU9Drain() {
+      const elWH = document.getElementById('u9WaterH');
+      if (!elWH) return;
+      const baseA = 600, maxH = 25;
+      const wH = Math.min(maxH, Math.max(0, parseFloat(elWH.value) || 0));
+      const sV = Math.max(0, parseFloat(document.getElementById('u9StoneV').value) || 0);
+      const riseH = sV / baseA;
+      const newH = Math.min(maxH, +(wH + riseH).toFixed(2));
+      const emptyV = (maxH - wH) * baseA;
+      const overflow = Math.max(0, Math.round(sV - emptyV));
+      const waterPx = (newH / maxH) * 90;
+      document.getElementById('u9DrainRes').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs sm:text-sm">
+          <svg viewBox="0 0 180 110" class="w-full max-w-[170px] mx-auto">
+            <rect x="35" y="10" width="110" height="90" fill="#FFF" stroke="#4F46E5" stroke-width="2.5"/>
+            <rect x="36" y="${(100 - waterPx).toFixed(1)}" width="108" height="${waterPx.toFixed(1)}" fill="#BAE6FD"/>
+            ${sV > 0 ? '<ellipse cx="90" cy="88" rx="22" ry="9" fill="#64748B"/>' : ''}
+            ${overflow > 0 ? '<path d="M145,12 Q160,18 160,96" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="4,2"/>' : ''}
+            <text x="90" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1">水位 ${newH} cm</text>
+          </svg>
+          <div class="space-y-1.5">
+            <p>原本上方空位：<strong>${Math.round(emptyV).toLocaleString()} mL</strong></p>
+            <p>投入後水位：<strong>${newH} cm</strong>（上限 25 cm）</p>
+            <p>溢出水量：<strong class="${overflow > 0 ? 'text-rose-600' : 'text-emeraldOk'}">${overflow.toLocaleString()} mL</strong></p>
+          </div>
+        </div>`;
+    }
+
+    // 實驗 10：n 角柱／錐與歐拉截角驗證
+    function setU10Shape(s) {
+      state.u10Shape = s;
+      const b1 = document.getElementById('u10BtnPrism'), b2 = document.getElementById('u10BtnPyramid');
+      if (b1 && b2) {
+        b1.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (s === 'prism' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+        b2.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition ' + (s === 'pyramid' ? 'bg-indigoMain text-white' : 'bg-white text-slate-600 border border-slate-200');
+      }
+      runLabU10();
+    }
+    function runLabU10() {
+      const elN = document.getElementById('u10N');
+      if (!elN) return;
+      const n = parseInt(elN.value, 10) || 5;
+      const k = parseInt(document.getElementById('u10K').value, 10) || 0;
+      document.getElementById('u10NLbl').textContent = 'n ＝ ' + n;
+      document.getElementById('u10KLbl').textContent = 'k ＝ ' + k;
+      const isP = state.u10Shape === 'prism';
+      const V = (isP ? 2 * n : n + 1) + 2 * k;
+      const E = (isP ? 3 * n : 2 * n) + 3 * k;
+      const Fc = (isP ? n + 2 : n + 1) + k;
+      document.getElementById('u10Result').innerHTML = `
+        <div class="bg-white rounded-xl p-4 border border-indigo-100 space-y-2 text-sm">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-lg bg-indigo-50"><div class="text-xs text-indigoMain">頂點 V</div><div class="text-lg font-extrabold text-indigoMain">${V}</div></div>
+            <div class="p-2.5 rounded-lg bg-amber-50"><div class="text-xs text-amber-700">邊數 E</div><div class="text-lg font-extrabold text-amber-700">${E}</div></div>
+            <div class="p-2.5 rounded-lg bg-emerald-50"><div class="text-xs text-emerald-700">面數 F</div><div class="text-lg font-extrabold text-emeraldOk">${Fc}</div></div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border text-center font-extrabold text-emerald-800 text-xs sm:text-sm">✨ 歐拉公式驗證：${V} ＋ ${Fc} − ${E} ＝ ${V + Fc - E} ✓ ${k > 0 ? '（截去 ' + k + ' 個角後依然恆為 2！）' : ''}</div>
+        </div>`;
+    }
+
+    // ==========================================
+    // 9. 全域互動事件與安全初始化
+    // ==========================================
+    function switchView(view) {
+      state.view = view;
+      state.tab = 'concepts';
+      closeMobileSidebar();
+      renderSidebar();
+      if (view === 'dashboard') renderDashboard();
+      else renderUnit(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function switchTab(tabId) {
+      state.tab = tabId;
+      renderUnit(state.view);
+    }
+    function toggleBox(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+    function toggleComplete(key) {
+      state.completed[key] = !state.completed[key];
+      if (!state.completed[key]) delete state.completed[key];
+      saveProgress();
+      renderSidebar();
+      renderUnit(state.view);
+      showToast(state.completed[key] ? '🎉 已標記學會並儲存進度' : '已取消標記');
+    }
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    Object.assign(window, {
+      switchView: switchView,
+      switchTab: switchTab,
+      toggleBox: toggleBox,
+      toggleComplete: toggleComplete,
+      openResetModal: openResetModal,
+      closeResetModal: closeResetModal,
+      runLabU1: runLabU1,
+      toggleU2Bit: toggleU2Bit,
+      setU2FromDec: setU2FromDec,
+      runLabU2Span: runLabU2Span,
+      runLabU3: runLabU3,
+      runLabU4: runLabU4,
+      runLabU5: runLabU5,
+      runLabU6: runLabU6,
+      setU7Mode: setU7Mode,
+      runLabU7: runLabU7,
+      runLabU8: runLabU8,
+      setU9Lid: setU9Lid,
+      runLabU9: runLabU9,
+      runLabU9Drain: runLabU9Drain,
+      setU10Shape: setU10Shape,
+      runLabU10: runLabU10
+    });
+
+    function initApp() {
+      try {
+        document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+        document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          state.completed = {};
+          saveProgress();
+          closeResetModal();
+          renderSidebar();
+          renderDashboard();
+          showToast('已重設所有學習進度');
+        });
+        renderSidebar();
+        renderDashboard();
+      } catch (err) {
+        console.error('初始化失敗:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
